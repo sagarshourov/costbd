@@ -1,0 +1,3 @@
+# Sprint 08.12
+Admin Add Product now searches existing catalogue records by name, brand or SKU via an authenticated debounced AJAX endpoint. Selecting a result opens the existing editor (not a duplicate), loading saved product metadata, images and offers. SKU and variant inputs remain blank for existing products because they create new configurations; existing configurations are shown in offer selectors.
+Image picker supports drag/drop, validation and previews; images persist on Save. Increased multipart limits and timeout. Demo placeholder URLs are normalized to null to avoid blocking edits. Store table uses isolated horizontal scrolling. No new migrations. Rebuild both containers. Browser and live database tests remain outstanding.

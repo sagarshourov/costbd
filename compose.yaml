@@ -1,0 +1,78 @@
+name: costbd
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: costbd
+      MYSQL_USER: costbd
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run sh start.sh to create local credentials}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run sh start.sh}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u costbd costbd -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 25s
+  api:
+    build: ./api
+    volumes:
+      - uploads:/var/www/uploads
+    environment:
+      APP_NAME: CostBD
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_URL: ${SITE_URL:-http://localhost:8080}
+      APP_KEY: ${APP_KEY:?Run sh start.sh}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: costbd
+      DB_USERNAME: costbd
+      DB_PASSWORD: ${DB_PASSWORD}
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      SESSION_COOKIE: costbd_session
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+      DEMO_VENDOR_PASSWORD: ${DEMO_VENDOR_PASSWORD:-}
+      DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:-}
+      COSTBD_DEMO: ${COSTBD_DEMO:-true}
+      AFFILIATE_WEBHOOK_KEYS: ${AFFILIATE_WEBHOOK_KEYS:-}
+      AFFILIATE_PUBLISHER_RATE_BPS: ${AFFILIATE_PUBLISHER_RATE_BPS:-0}
+      MARKETPLACE_COMMISSION_BPS: ${MARKETPLACE_COMMISSION_BPS:-0}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8010}:80"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/v1/menu')===false?1:0);"]
+      interval: 5s
+      timeout: 6s
+      retries: 18
+      start_period: 15s
+  web:
+    build: ./web
+    volumes:
+      - uploads:/var/www/uploads:ro
+    environment:
+      API_URL: http://api
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      PORT: 8080
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 8s
+      timeout: 8s
+      retries: 12
+volumes:
+  db:
+  uploads:

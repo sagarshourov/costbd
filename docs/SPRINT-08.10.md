@@ -1,0 +1,2 @@
+# Independent collector integration
+The Python worker has moved to the separate CostBD Collector Sprint 01 package. The existing authenticated store observation endpoint and mapping commands are unchanged. See Collector.md for registration and token issuance. Configure the collector with the public HTTPS origin that routes /api/v1/stores/{slug}/observations to Laravel. Keep the main database private. No migration required. Sprint 08.9 instructions are historical; use the standalone collector README instead.

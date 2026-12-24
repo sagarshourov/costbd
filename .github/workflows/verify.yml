@@ -1,0 +1,29 @@
+name: CostBD verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: sh start.sh
+      - run: docker compose exec -T api php vendor/bin/phpunit
+      - run: node tests/smoke.mjs
+      - name: Verify store import on temporary MySQL
+        run: |
+          export COSTBD_TOKEN="$(docker compose exec -T api php artisan catalog:token pixel-mart)"
+          node tests/collector.mjs
+      - name: Check desktop and mobile flows
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node tests/browser.cjs
+      - if: failure()
+        run: docker compose logs --tail 60
+      - if: always()
+        run: docker compose down

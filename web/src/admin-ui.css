@@ -1,0 +1,436 @@
+.portal .au {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  color: #19372e;
+  font-size: 14px;
+  min-width: 0;
+}
+.au .au-card,
+.au .au-metric {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 5px #133d2d04;
+  overflow: hidden;
+}
+.au .au-head,
+.au .au-actions,
+.au .au-end,
+.au .au-rate,
+.au .au-store,
+.au .au-metric,
+.au .au-switch,
+.au h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.au .au-head,
+.portal .au .au-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 20px 22px;
+  gap: 14px;
+}
+.au .au-head {
+  justify-content: space-between;
+}
+.portal .au h2 {
+  font-size: 17px;
+  margin: 0;
+  font-weight: 730;
+  letter-spacing: -0.35px;
+  line-height: 1.4;
+}
+.au .au-rate h2 {
+  margin-right: auto;
+}
+.portal .au .au-rate input {
+  max-width: 130px;
+  height: 40px;
+}
+.au .au-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #e5f7ee;
+  color: #00754d;
+  flex: none;
+}
+.au .au-store .au-icon {
+  height: 30px;
+  width: 30px;
+  border-radius: 8px;
+}
+.au .au-store svg {
+  width: 16px;
+}
+.portal .au button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: white;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  border: 1px solid #d6e3dd;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #126447;
+  cursor: pointer;
+  height: auto;
+  margin: 0;
+}
+.portal .au button svg {
+  width: 16px;
+  height: 16px;
+}
+.portal .au button:enabled:hover {
+  background: #f2faf6;
+  border-color: #92c3ad;
+}
+.portal .au button.au-main {
+  background: var(--green);
+  border-color: transparent;
+  color: white;
+  min-height: 40px;
+  padding-inline: 16px;
+}
+.portal .au button.au-main:enabled:hover {
+  background: #006341;
+}
+.portal .au p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+  color: #536a61;
+}
+.au p:empty {
+  display: none;
+}
+.portal .au p.au-note {
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+}
+.au .au-head + p.au-note {
+  border: 0;
+  padding-top: 0;
+}
+.portal .au [role='status']:not(:empty),
+.portal .au [role='alert'] {
+  padding: 12px 20px;
+  background: #edf6f2;
+  border-radius: 8px;
+}
+.portal .au [role='alert'] {
+  color: #983922;
+  background: #fff2ef;
+}
+.au .au-tabs {
+  display: flex;
+  gap: 18px;
+  padding: 0 22px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.portal .au .au-tabs button {
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #61736d;
+}
+.portal .au .au-tabs button[aria-pressed='true'] {
+  border-color: var(--green);
+  color: #006b46;
+}
+.au .au-tabs small {
+  font-size: 12px;
+  color: #006b46;
+  background: #e4f6ed;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+.au .au-metrics,
+.portal .au .au-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.au .au-metric {
+  padding: 21px;
+  gap: 16px;
+  color: #526961;
+  font-size: 13px;
+}
+.au .au-metric strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--dark);
+  overflow-wrap: anywhere;
+}
+.au .au-metric .au-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.au .au-metric:first-child .au-icon {
+  background: #eaf2ff;
+  color: #3864ad;
+}
+.au .au-metric svg {
+  height: 23px;
+  width: 23px;
+}
+.au .au-empty {
+  display: grid;
+  gap: 12px;
+  place-items: center;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  padding: 44px 12px;
+  color: #536a61;
+}
+.au .au-empty svg {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #f1f6f4;
+  color: #57786b;
+}
+.portal .au table {
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.portal .au :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  padding: 13px 20px;
+}
+.portal .au th {
+  background: #f6f9f8;
+  color: #526860;
+}
+.au .au-right {
+  text-align: right;
+}
+.au .au-green {
+  color: #00744a;
+}
+.au tbody tr:hover {
+  background: #fafefc;
+}
+.au .au-actions,
+.au .au-end {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.au .au-badge {
+  background: #eff2f1;
+  color: #55645f;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.au .au-badge:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.au .au-badge:is(.au-state-active, .au-state-approved, .au-state-paid, .au-state-verified) {
+  color: #006b45;
+  background: #def7e9;
+}
+.au .au-badge:is(.au-state-pending, .au-state-requested) {
+  color: #905200;
+  background: #fff2d8;
+}
+.au .au-badge:is(.au-state-rejected, .au-state-reversed) {
+  color: #ae3d30;
+  background: #fff0ed;
+}
+.portal .au .au-sheet {
+  width: min(94vw, 520px);
+  margin: auto;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 18px 66px #122a2130;
+}
+.au .au-sheet::backdrop {
+  background: #0b2e2366;
+}
+.au .au-sheet form {
+  padding: 0 22px 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.au .au-sheet .au-head {
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.au .au-end {
+  margin-top: 4px;
+}
+.portal .au form label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.portal .au form .check,
+.portal .au form .au-switch {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+.portal .au .au-methods {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0 22px 22px;
+}
+.au .au-method {
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.au .au-method:has(:checked) {
+  border-color: #add8c7;
+  background: #f9fdfa;
+}
+.au .bkash .au-icon {
+  background: #feeaf3;
+  color: #c82269;
+}
+.au .nagad .au-icon {
+  background: #fff0df;
+  color: #b8510d;
+}
+.portal .au .au-switch input {
+  appearance: none;
+  flex: none;
+  cursor: pointer;
+  margin: 0 0 0 auto;
+  background: #91a59e;
+  width: 38px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 15px;
+  border: none;
+}
+.au .au-switch input:before {
+  content: '';
+  display: block;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  background: white;
+}
+.portal .au .au-switch input:checked {
+  background: var(--green);
+}
+.au .au-switch input:checked:before {
+  transform: translateX(16px);
+}
+@container (max-width:810px) {
+  .portal .au .au-methods {
+    grid-template-columns: 1fr;
+  }
+  .portal .au :is(table, tbody) {
+    display: block;
+  }
+  .au thead {
+    display: none;
+  }
+  .au tr {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .portal .au td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 0;
+    padding: 0;
+    text-align: right;
+  }
+  .au td:before {
+    content: attr(data-label);
+    color: var(--dim);
+    font-size: 12px;
+    flex: none;
+    max-width: 42%;
+    text-align: left;
+  }
+  .au td > div {
+    min-width: 0;
+  }
+  .au .au-tabs {
+    gap: 0 16px;
+    padding: 0 16px;
+  }
+  .portal .au .au-tabs button {
+    padding: 12px 0;
+  }
+}
+@container (max-width:600px) {
+  .au .au-metrics {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .au .au-metric {
+    padding: 14px;
+  }
+  .au .au-metric strong {
+    font-size: 20px;
+  }
+  .au .au-head,
+  .portal .au .au-rate {
+    padding: 16px;
+    gap: 12px;
+  }
+  .portal .au .au-rate h2 {
+    width: 100%;
+  }
+  .portal .au .au-rate input {
+    flex: 1;
+    min-width: 65px;
+  }
+  .portal .au button.au-main {
+    padding-inline: 10px;
+  }
+  .portal .au .au-methods {
+    padding: 0 14px 14px;
+  }
+  .au .au-method {
+    padding: 13px;
+  }
+  .portal .au .pagebar {
+    padding: 12px;
+    justify-content: center;
+    font-size: 12px;
+  }
+}

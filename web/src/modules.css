@@ -1,0 +1,417 @@
+.basket .commerce-box,
+.portal .module.block {
+  padding: clamp(16px, 2vw, 30px);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.basket .checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(18px, 4vw, 64px);
+  margin-top: 20px;
+}
+.basket .commerce-line,
+.basket .split,
+.portal .module .split,
+.line-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.basket .commerce-line {
+  padding: 16px 0;
+  border-color: #e3ece7;
+}
+.basket .line-actions input {
+  flex: none;
+  width: 72px;
+  text-align: center;
+}
+.basket .line-actions button {
+  color: #ab3737;
+  font-weight: 650;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.basket a {
+  color: var(--green);
+  font-weight: 700;
+}
+.basket small,
+.portal .module small {
+  display: block;
+  color: #597069;
+  margin-top: 5px;
+  font-size: 13px;
+}
+.basket .bill,
+.portal .module .deal-editor {
+  padding: 18px;
+  background: #f3faf6;
+  border-radius: 12px;
+}
+.basket .bill {
+  margin-top: 18px;
+  line-height: 1.9;
+  font-size: 14px;
+}
+.basket .bill strong {
+  border-top: 1px solid #dbeae1;
+  padding-top: 9px;
+  margin-top: 9px;
+  color: #006747;
+  font-size: 17px;
+}
+.basket .commerce-form {
+  width: 100%;
+  min-width: 0;
+  gap: 14px;
+}
+.basket label,
+.portal .module label {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.basket :is(input, textarea, select) {
+  border: 1px solid #cbdad4;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 450;
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  color: inherit;
+  border-radius: 9px;
+  resize: vertical;
+}
+.basket :is(input, textarea, select):focus,
+.portal .module input:focus {
+  outline: 2px solid #008058 !important;
+  outline-offset: 1px;
+}
+.basket button:disabled {
+  opacity: 0.55;
+}
+.basket .btn {
+  min-height: 46px;
+}
+.portal .module.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+.portal .module :is(h2, h3, h4, p, dl, dd) {
+  margin: 0;
+}
+.portal .module h2 {
+  font-size: 19px;
+}
+.portal .module h3,
+.portal .module h2:not(:first-child) {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  margin-top: 8px;
+  font-size: 17px;
+}
+.portal .module p {
+  line-height: 1.65;
+  color: #52655e;
+}
+.portal .module p:empty {
+  display: none;
+}
+.portal .module :is(.bad, [role='alert']) {
+  color: #a52e30;
+}
+.portal .module [role='status']:not(:empty),
+.basket [role='status'] {
+  background: #eef6f3;
+  padding: 12px;
+  border-radius: 9px;
+}
+.portal .module article {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.portal .module article > * + * {
+  margin-top: 10px;
+}
+.portal .module article.split > * {
+  margin: 0;
+}
+.portal .module .blank {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  border-radius: 10px;
+  padding: 22px 14px;
+  background: #f6f9f8;
+  color: #546861;
+}
+.portal .module .blank svg {
+  width: 30px;
+  height: 30px;
+  color: var(--green);
+}
+.portal .module :is(.badge, .amount, .wallet dl > div:last-child) {
+  color: #00734c;
+}
+.portal .module .badge {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 18px;
+  background: #e7f7ee;
+}
+.portal .module button:not(.primary) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 13px;
+  min-height: 38px;
+  border: 1px solid #c6ded3;
+  border-radius: 8px;
+  color: #006c46;
+  background: white;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: normal;
+}
+.portal .module button:not(.primary):hover {
+  background: #effaf5;
+}
+.portal .module button + button {
+  margin-left: 4px;
+}
+.portal .module form button + button {
+  margin-left: 0;
+}
+.portal .module .primary {
+  white-space: normal;
+  text-align: center;
+}
+.portal .module form {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 540px;
+}
+.portal .module form.deal-editor {
+  max-width: 100%;
+}
+.portal .module label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.portal .module .check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.portal .module .payment-option {
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 10px;
+  display: grid;
+  gap: 14px;
+}
+.portal .module .wallet dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.portal .module .wallet dt {
+  font-size: 13px;
+  color: #576e65;
+}
+.portal .module .wallet dd {
+  font-size: 16px;
+  margin-top: 5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.portal .module .table-scroll {
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.portal .module table {
+  min-width: 620px;
+}
+.portal .module td {
+  white-space: normal;
+  min-width: 100px;
+  max-width: 330px;
+}
+@media (max-width: 900px) {
+  .basket .checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .basket .commerce-form {
+    max-width: none;
+  }
+  .portal .module .wallet dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .basket .line-actions {
+    width: 100%;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .basket .line-actions input {
+    width: 60px;
+  }
+  .basket .commerce-box h2 {
+    font-size: 20px;
+  }
+  .portal .module article {
+    padding: 12px;
+  }
+  .portal .module .split button {
+    margin-top: 4px;
+  }
+}
+
+.bar .tools {
+  position: relative;
+}
+.tools .cart-toggle,
+.tools .cart-close,
+.cart-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tools .cart-toggle {
+  font: inherit;
+  min-height: 36px;
+  color: var(--ink);
+}
+.tools .cart-toggle:hover,
+.tools .cart-toggle[aria-expanded='true'] {
+  color: var(--green);
+}
+.tools .basket .commerce-box {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 30;
+  background: white;
+  border: 1px solid #d9e6df;
+  border-radius: 16px;
+  box-shadow:
+    0 16px 48px #0b392634,
+    0 3px 10px #0b392610;
+  width: min(420px, 92vw);
+  max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
+  margin: 0;
+  padding: 0 20px 20px;
+}
+.tools .basket .commerce-box:has(.checkout-grid) {
+  width: min(840px, 92vw);
+}
+.tools .basket .checkout-grid {
+  gap: 26px;
+  margin-top: 16px;
+}
+.cart-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+  gap: 12px;
+}
+.cart-head h2 {
+  font-size: 21px;
+  margin-right: auto;
+}
+.tools .cart-close {
+  border-radius: 50%;
+  background: #f1f6f4;
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  flex: none;
+}
+.tools .cart-close:hover {
+  background: #e0ede7;
+}
+.tools .basket .line-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+.tools .basket .commerce-line {
+  padding-top: 0;
+}
+.tools .basket .commerce-line + .commerce-line {
+  padding-top: 14px;
+}
+.tools .basket .commerce-form {
+  gap: 10px;
+}
+@media (max-width: 620px) {
+  .bar .tools {
+    flex-wrap: nowrap;
+  }
+  .bar .tools .cart-toggle span {
+    display: none;
+  }
+  .bar .tools .cart-toggle {
+    gap: 3px;
+  }
+  .bar .tools > a[href='/saved'] {
+    font-size: 0;
+    gap: 2px;
+  }
+  .tools .basket .commerce-box {
+    padding: 0 14px 14px;
+  }
+  .tools .basket .cart-head h2 {
+    font-size: 17px;
+  }
+  .tools .basket .cart-head {
+    gap: 8px;
+  }
+  .tools .basket .cart-head a {
+    font-size: 12px;
+  }
+  .tools .basket :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .bar .tools .account-nav summary {
+    font-size: 0;
+    gap: 0;
+  }
+  .bar .tools .account-nav summary svg:first-child {
+    width: 20px;
+  }
+  .bar .tools {
+    gap: 7px;
+  }
+}

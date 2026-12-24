@@ -1,0 +1,2 @@
+# Sprint 08.11
+Full-page shared product editor inside existing admin shell. Existing offers load by product and variant; updates preserve offer IDs. Removing a saved row disables the offer, preserving orders and history. Existing store and variant identities cannot be changed in place. New rows can target existing variants or a new SKU. Existing slugs remain immutable to preserve URLs. Gallery supports primary selection for any uploaded image. No schema change. Existing 08.8 migrations must be applied. Browser and database integration tests not run.

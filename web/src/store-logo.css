@@ -1,0 +1,178 @@
+.portal .store-brand {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13px;
+}
+.portal .store-upload,
+.portal .store-buttons,
+.portal .store-list-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.portal .store-upload {
+  background: #f7faf8;
+  border: 1px solid #dce9e3;
+  padding: 14px;
+  border-radius: 12px;
+  gap: 15px;
+}
+.portal .store-preview {
+  display: grid;
+  place-items: center;
+  background: white;
+  width: 74px;
+  height: 74px;
+  border: 1px solid #dfe9e4;
+  flex: none;
+  border-radius: 12px;
+  color: #568e79;
+}
+.portal .store-preview img,
+.portal .store-list-name img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.portal .store-list-name img {
+  width: 34px;
+  height: 34px;
+}
+.portal .store-preview svg {
+  width: 26px;
+  height: 26px;
+}
+.portal .store-buttons {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.portal .store-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #ccded5;
+  border-radius: 8px;
+  background: #fff;
+  color: #006d48;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.portal .store-buttons button:first-child {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.portal .store-buttons button:hover {
+  box-shadow: 0 0 0 2px #007b5022;
+}
+.portal .store-buttons .remove-brand,
+.portal .store-brand [role='alert'] {
+  color: #b23f30;
+}
+.portal .store-buttons svg {
+  width: 15px;
+  height: 15px;
+}
+.portal .store-upload small {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #53665f;
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.portal .store-brand summary,
+.portal .vendor-details summary {
+  font-weight: 650;
+  color: var(--green);
+  cursor: pointer;
+}
+.portal .store-brand details input {
+  margin-top: 9px;
+}
+.portal .store-brand input[hidden] {
+  display: none;
+}
+.portal .profile.vendor-details {
+  max-width: 860px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.portal .vendor-details h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.portal .vendor-fields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.portal .vendor-details .store-brand {
+  max-width: 100%;
+}
+.portal .vendor-details .store-upload {
+  padding: 18px;
+}
+.portal .vendor-details input:disabled {
+  background: #f5f8f7;
+  color: #596c64;
+}
+.portal .vendor-details details.password-fields {
+  border-block: 1px solid var(--line);
+  padding-block: 16px;
+}
+.portal .vendor-details .password-fields[open] {
+  display: grid;
+  gap: 14px;
+}
+.portal .vendor-details .primary {
+  justify-self: end;
+  padding-inline: 22px;
+}
+@media (max-width: 680px) {
+  .portal .vendor-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portal .vendor-details .store-upload,
+  .portal .store-upload {
+    padding: 10px;
+    gap: 10px;
+  }
+  .portal .profile.vendor-details {
+    padding: 16px;
+  }
+  .portal .store-preview {
+    width: 60px;
+    height: 60px;
+  }
+  .portal .store-preview img {
+    width: 54px;
+    height: 54px;
+  }
+  .portal .vendor-details .primary {
+    justify-self: stretch;
+  }
+}
+.portal .block.profile.vendor-details {
+  width:100%;
+  max-width:860px;
+}
+.portal :is(.vendor-details,.store-brand) details>summary {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  height:auto;
+  padding:6px 0;
+  background:transparent;
+  color:#006b47;
+  font-size:13px;
+  border:0;
+}
+.portal :is(.vendor-details,.store-brand) details>summary::after {content:'+';font-size:18px}
+.portal :is(.vendor-details,.store-brand) details[open]>summary::after {content:'−'}
+.portal .vendor-details .password-fields[open] .field {margin-top:12px}

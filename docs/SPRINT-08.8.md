@@ -1,0 +1,4 @@
+# Sprint 08.8
+Run docker compose up -d --build and docker compose exec api php artisan migrate --force. Back up database and uploads first.
+Admin product editor: up to eight JPEG/PNG/WebP images (5 MB each), remove gallery entries and choose existing image or first new upload as primary. Removed files are retained on disk to avoid breaking shared references. Store editor accepts HTTPS logo URL; remote hosts must serve the image. Original price is store-listed, distinct from verified price-history discounts. SEO fields are optional, slug customizable on creation only to preserve links. Tags searchable. Scheduled publishing uses Dhaka time converted to UTC and public catalogue queries enforce the date; no scheduler required. External offers must still be fresh when published. Existing offers edited separately. 
+Validation: PHP syntax, JSX parser, existing Node tests. No live database, Docker or browser test.

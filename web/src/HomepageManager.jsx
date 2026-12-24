@@ -1,0 +1,22 @@
+import React,{useEffect,useState} from 'react'
+import {portal} from './portal-api'
+import {Store,Package,ArrowUp,ArrowDown,X} from 'lucide-react'
+import './homepage.css'
+export function HomeLogo({item,store=true}) {
+ const [failed,setFailed]=useState(false)
+ useEffect(()=>setFailed(false),[item.logo])
+ return item.logo&&!failed?<img className="home-logo" src={item.logo} alt="" loading="lazy" onError={()=>setFailed(true)}/>:store?<Store size={22}/>:<Package size={22}/>
+}
+const sections=[['deals','Today’s top deals',100],['list','Compare across stores',100],['stores','Browse by store',100]]
+function Section({id,title,max,value,change}) {
+ const [q,setQ]=useState(''),[results,setResults]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(false)
+ useEffect(()=>{setResults([]);setError('');setLoading(false);if(q.trim().length<2||value.mode!=='manual')return;const c=new AbortController();setLoading(true);const t=setTimeout(()=>portal('homepage-search?section='+id+'&q='+encodeURIComponent(q.trim()),null,null,c.signal).then(r=>{if(!c.signal.aborted)setResults(r.items)}).catch(e=>{if(!c.signal.aborted)setError(e.message)}).finally(()=>{if(!c.signal.aborted)setLoading(false)}),300);return()=>{clearTimeout(t);c.abort()}},[q,id,value.mode])
+ const move=(i,d)=>{const items=[...value.items];[items[i],items[i+d]]=[items[i+d],items[i]];change({...value,items})}
+ return <section className="home-editor"><h3>{title}</h3><p>Choose up to {max} items. The first {value.limit} eligible selections are displayed.</p><label>Number to display <input type="number" min="0" max="100" value={value.limit} onChange={e=>change({...value,limit:Math.max(0,Math.min(100,Math.trunc(Number(e.target.value)||0)))})}/></label><label>Display mode <select value={value.mode} onChange={e=>change({...value,mode:e.target.value})}><option value="auto">Automatic</option><option value="manual">Manual selection</option></select></label>{value.mode==='manual'&&<><input aria-label={'Search '+title} placeholder="Search by name (at least 2 characters)" value={q} onChange={e=>setQ(e.target.value)}/>{loading&&<p>Searching…</p>}{error&&<p role="alert">{error}</p>}<div className="home-results">{results.map(item=><button type="button" key={item.id} disabled={value.items.length>=max||value.items.some(x=>x.id===item.id)} onClick={()=>{change({...value,items:[...value.items,item]});setQ('')}}><HomeLogo item={item} store={id==='stores'}/>{item.name} <span>+ Add</span></button>)}</div><strong>{value.items.length} / {max} selected</strong>{value.items.map((item,i)=><div className="home-selected" key={item.id}><HomeLogo item={item} store={id==='stores'}/><span>{item.name}</span><button type="button" aria-label="Move up" disabled={!i} onClick={()=>move(i,-1)}><ArrowUp size={16}/></button><button type="button" aria-label="Move down" disabled={i===value.items.length-1} onClick={()=>move(i,1)}><ArrowDown size={16}/></button><button type="button" aria-label="Remove" onClick={()=>change({...value,items:value.items.filter((_,j)=>i!==j)})}><X size={16}/></button></div>)}</>}</section>
+}
+export default function HomepageManager({session}) {
+ const [data,setData]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)
+ useEffect(()=>{const c=new AbortController();portal('homepage',null,null,c.signal).then(setData).catch(e=>{if(!c.signal.aborted)setMessage(e.message)});return()=>c.abort()},[])
+ async function save(){setBusy(true);setMessage('');try{const payload=Object.fromEntries(sections.map(([id])=>[id,{mode:data[id].mode,limit:data[id].limit,ids:data[id].items.map(x=>Number(x.id))}]));setData(await portal('homepage',payload,session.csrf));setMessage('Homepage settings saved.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}
+ return <div className="homepage-manager"><h2>Homepage management</h2><p>Curate the storefront without changing product prices or store records. Only eligible products and active stores are displayed. Set independent display counts from 0 to 100. Use 0 to hide a section.</p>{message&&<p role="status">{message}</p>}{data?<><div className="home-editor-grid">{sections.map(([id,title,max])=><Section key={id} {...{id,title,max}} value={data[id]} change={value=>setData(old=>({...old,[id]:value}))}/>)}</div><button className="primary" disabled={busy} onClick={save}>{busy?'Saving…':'Save homepage'}</button> <a href="/" target="_blank" rel="noreferrer">View homepage</a></>:!message&&<p>Loading…</p>}</div>
+}

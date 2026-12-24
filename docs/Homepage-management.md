@@ -1,0 +1,4 @@
+# Homepage management
+Rebuild API and web using `docker compose up -d --build api web` with existing environment credentials. The API entrypoint runs migrations. Do not remove database volumes.
+Open Admin panel → Homepage management. Each section has independent automatic/manual mode. Search at least two characters, add results, reorder with arrows, then save. Empty manual sections intentionally display no items. Maximum ten unique products across both sections and ten stores. Deals must have an active qualifying discount; unavailable selections are skipped publicly. Store logos use existing store records and fall back to SVG icons. Settings are separated by demo/live mode.
+Validation performed: PHP syntax checks and existing Node tests. Full Laravel integration tests and Vite build require installed dependencies. New test: api/tests/Feature/HomepageTest.php.
