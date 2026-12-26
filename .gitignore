@@ -1,4 +1,5 @@
 .env
+.zip
 **/.env
 **/node_modules/
 **/vendor/
