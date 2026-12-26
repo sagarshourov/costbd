@@ -176,3 +176,5 @@
 .portal :is(.vendor-details,.store-brand) details>summary::after {content:'+';font-size:18px}
 .portal :is(.vendor-details,.store-brand) details[open]>summary::after {content:'−'}
 .portal .vendor-details .password-fields[open] .field {margin-top:12px}
+.portal .admin-brand img { width: 62px; height: 36px; object-fit: contain; border-radius: 0 }
+.portal .admin-brand a { color: #036c53; font-weight: 700 }

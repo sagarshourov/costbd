@@ -14,7 +14,7 @@ class PagingTest extends TestCase
     {
         foreach(['admin-summary','admin-products','admin-records'] as $path) $this->getJson('/panel-api/'.$path)->assertUnauthorized();
         foreach(['vendor','customer'] as $role){
-            $user=User::factory()->create(['role'=>$role,'demo'=>true]);
+            $user=User::factory()->create(['role'=>$role]);
             $this->actingAs($user)->withSession(['panel_version'=>$user->session_version]);
             foreach(['admin-summary','admin-products','admin-records'] as $path) $this->getJson('/panel-api/'.$path)->assertForbidden();
         }
@@ -22,8 +22,8 @@ class PagingTest extends TestCase
 
     public function test_product_page_sizes_and_navigation(): void
     {
-        $this->seed();
-        $user=User::factory()->create(['role'=>'admin','demo'=>true]);
+        $this->createCatalog();
+        $user=User::factory()->create(['role'=>'admin','otp_secret'=>encrypt('TEST')]);
         $this->actingAs($user)->withSession(['panel_version'=>$user->session_version]);
         $example=(array) DB::table('products')->first();
         unset($example['id']);
@@ -48,16 +48,12 @@ class PagingTest extends TestCase
 
     public function test_home_and_panel_use_bounded_pages(): void
     {
-        $this->seed();
-        if(getenv('COSTBD_TEST_LARGE')==='1'){
-            DB::disableQueryLog();
-            $this->seed(\Database\Seeders\LargeCatalogSeeder::class);
-        }
+        $this->createCatalog();
         $home=$this->getJson('/api/v1/home')->assertOk()->json();
         $items=array_merge($home['deals']['items'],$home['list']['items']);
-        $this->assertCount(10,$items);
-        $this->assertCount(10,array_unique(array_column($items,'slug')));
-        $user=User::factory()->create(['role'=>'admin','demo'=>true]);
+        $this->assertCount(13,$items);
+        $this->assertCount(13,array_unique(array_column($items,'slug')));
+        $user=User::factory()->create(['role'=>'admin','otp_secret'=>encrypt('TEST')]);
         $this->actingAs($user)->withSession(['panel_version'=>$user->session_version]);
         $this->getJson('/panel-api/dashboard')->assertOk()->assertJsonCount(6,'offers')->assertJsonCount(0,'variants')
             ->assertJsonPath('counts.products',DB::table('products')->count());
@@ -66,9 +62,6 @@ class PagingTest extends TestCase
             ->assertJsonPath('revision','compact-admin-1')->assertJsonCount(6,'offers')
             ->assertJsonCount(0,'variants')->assertJsonMissingPath('offers.0.url');
         $this->assertLessThan(65536,strlen($summary->getContent()));
-        if(getenv('COSTBD_TEST_LARGE')==='1'){
-            fwrite(STDERR,'Summary peak '.memory_get_peak_usage(true).' bytes, payload '.strlen($summary->getContent())." bytes\n");
-        }
         $first=$this->getJson('/panel-api/admin-records?tab=products&per_page=10')->assertOk()->assertJsonCount(10,'products')->assertJsonCount(0,'offers')->json('products');
         $next=$this->getJson('/panel-api/admin-records?tab=products&per_page=10&page=2')->assertOk()->assertJsonCount(10,'products')->json('products');
         $this->assertEmpty(array_intersect(array_column($first,'id'),array_column($next,'id')));
@@ -85,8 +78,5 @@ class PagingTest extends TestCase
         }
         $this->getJson('/panel-api/orders?page=1')->assertOk()->assertJsonPath('total',0);
         $this->getJson('/api/v1/products?limit=10')->assertOk()->assertJsonCount(10,'items');
-        if(getenv('COSTBD_TEST_LARGE')==='1'){
-            fwrite(STDERR,DB::table('products')->count().' products, '.DB::table('offers')->count().' offers, peak '.memory_get_peak_usage(true)." bytes\n");
-        }
     }
 }

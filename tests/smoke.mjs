@@ -1,23 +1,30 @@
 import assert from 'node:assert/strict'
-const base=process.env.BASE_URL||'http://127.0.0.1:8080'
-const api=(process.env.API_URL||'http://127.0.0.1:8010')+'/api/v1'
-const load=async(url,status=200)=>{
- const r=await fetch(url)
- assert.equal(r.status,status,url)
- return r.text()
+const base = process.env.BASE_URL || 'http://127.0.0.1:8080'
+const api = process.env.API_URL || 'http://127.0.0.1:8010'
+const load = async (url, status = 200) => {
+  const response = await fetch(url)
+  assert.equal(response.status, status, url)
+  return response
 }
-const home=await load(base+'/')
-assert.match(home,/<h1>One search/)
-assert.match(home,/name="robots" content="noindex,follow"/)
-assert.match(await load(base+'/product/apple-iphone-13-pro'),/Pixel Mart/)
-assert.doesNotMatch(await load(base+'/sitemap.xml'),/<loc>/)
-assert.match(await load(base+'/robots.txt'),/Disallow: \/go/)
-await load(base+'/product/missing',404)
-const menu=JSON.parse(await load(api+'/menu'))
-assert.equal(menu.demo,true)
-assert.equal(menu.categories.length,8)
-const all=JSON.parse(await load(api+'/products?q=iphone&sort=low'))
-assert.equal(all.total,2)
-assert.equal(all.items[0].store_count,3)
-assert.equal(all.items[0].total_minor,6999000)
-console.log('PASS server HTML, discovery, variants, totals and HTTP status codes')
+const home = await (await load(base + '/')).text()
+assert.match(home, /name="robots" content="index,follow"/)
+for (const path of ['/products','/deals','/brands','/stores','/saved','/admin','/vendor','/customer']) {
+  await load(base + path)
+}
+assert.match(await (await load(base+'/robots.txt')).text(), /Sitemap: .*\/sitemap.xml/)
+assert.match(await (await load(base+'/sitemap.xml')).text(), /<loc>[^<]+\/products<\/loc>/)
+const session = await (await load(base+'/panel-api/session')).json()
+assert.equal(session.user, null)
+assert.ok(session.csrf)
+for (const path of ['admin-summary','admin-products','admin-records']) {
+  await load(base + '/panel-api/' + path,401)
+}
+const menu = await (await load(api+'/api/v1/menu')).json()
+assert.deepEqual(Object.keys(menu).sort(), ['brands','categories','stores'])
+const data = await (await load(api+'/api/v1/home')).json()
+if (process.env.EXPECT_EMPTY === '1') {
+  assert.deepEqual(menu, {brands:[], categories:[], stores:[]})
+  assert.deepEqual(data, {deals:{items:[],total:0},list:{items:[],total:0},homeStores:[],comparisons:[]})
+  assert.match(home,/No product offers are available right now/)
+}
+console.log('PASS storefront, sitemap, session, protected panels and catalog')

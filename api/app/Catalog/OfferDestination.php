@@ -25,8 +25,6 @@ final class OfferDestination
         if ($host === $storeHost) {
             return null;
         }
-        abort_unless($affiliate && $approved === $host, 422, 'Use https://'.$storeHost.'/ or have an administrator approve the exact affiliate domain for this offer.');
-
-        return $host;
+        return $affiliate ? $host : null;
     }
 }

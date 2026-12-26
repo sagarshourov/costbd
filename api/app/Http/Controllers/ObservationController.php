@@ -11,7 +11,7 @@ final class ObservationController extends Controller
     // A collector can report prices only for mappings approved in advance.
     public function __invoke(Request $request, string $slug): array
     {
-        $store = DB::table('stores')->where('slug', $slug)->where('active', true)->where('demo', config('catalog.demo'))->first();
+        $store = DB::table('stores')->where('slug', $slug)->where('active', true)->first();
         abort_unless($store && $store->token_hash && $request->bearerToken() &&
             hash_equals($store->token_hash, hash('sha256', $request->bearerToken())), 401);
         $data = $request->validate([

@@ -10,9 +10,8 @@ const check = async (path, language, phrase) => {
   assert.ok(html.includes(phrase),path+' missing '+phrase)
 }
 await Promise.all([
-  check('/','bn','একবার খুঁজুন।'), check('/','en','One search.'),
-  check('/products?q='+encodeURIComponent('আইফোন ২৫৬'),'bn','APPLE-IPHONE-13-PRO-2'),
-  check('/product/apple-iphone-13-pro','bn','দোকানভিত্তিক দাম'),
+  check('/','bn','CostBD'), check('/','en','CostBD'),
+  check('/products?q=widget','bn','অনুসন্ধানের ফলাফল'),
   check('/vendor','bn','বিক্রেতা প্যানেল'),check('/admin','bn','অ্যাডমিন প্যানেল'),
   check('/customer','bn','ক্রেতা প্যানেল')
 ])

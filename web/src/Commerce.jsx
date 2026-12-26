@@ -5,10 +5,10 @@ import React, { useState, useEffect, useRef } from 'react'
 import { portal } from './portal-api'
 const money = (n) =>
   '৳' + (n / 100).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-export function Cart({ account, demo }) {
+export function Cart({ account }) {
   const { tr, digits } = useLanguage()
 
-  const key = 'costbd.cart.' + (demo ? 'demo' : 'live')
+  const key = 'costbd.cart.live'
   const [items, set] = useState([]),
     [open, show] = useState(false),
     [msg, message] = useState(''),

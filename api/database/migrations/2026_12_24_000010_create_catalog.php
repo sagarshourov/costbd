@@ -26,7 +26,6 @@ return new class extends Migration
             $t->string('description', 500);
             $t->string('image');
             $t->boolean('published')->default(false);
-            $t->boolean('demo')->default(false);
             $t->timestamps();
         });
         Schema::create('variants', function (Blueprint $t) {
@@ -43,7 +42,6 @@ return new class extends Migration
             $t->string('name');
             $t->string('host');
             $t->boolean('active')->default(false);
-            $t->boolean('demo')->default(false);
             $t->unsignedInteger('fresh_minutes')->default(1440);
             $t->char('token_hash', 64)->nullable();
         });

@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'otp_secret', 'otp_step', 'recovery_hash', 'session_version'])]
+#[Hidden(['google_sub','google_only','password', 'remember_token', 'otp_secret', 'otp_step', 'recovery_hash', 'session_version'])]
 class User extends Authenticatable
 {
     protected $attributes = ['active' => true];

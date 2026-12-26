@@ -2,7 +2,6 @@
 .sf-header-art img.sf-cover{width:100%;height:140px;object-fit:cover;mix-blend-mode:normal;border-radius:12px}.sf-header>div:nth-child(2){min-width:0;overflow-wrap:anywhere}.sf-hero h2,.sf-hero p{overflow-wrap:anywhere}
 
 /* Compact storefront layout; scoped to individual store pages. */
-main.store-page-wrap > .demo { margin: 7px 0 2px; }
 .storefront { gap: 12px; }
 .storefront > .crumb { margin: 4px 0 2px; font-size: 13px; line-height: 1.5; }
 .sf-header { min-height: 144px; padding: 18px 22px; gap: 20px; border-radius: 14px; }

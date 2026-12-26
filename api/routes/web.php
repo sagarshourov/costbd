@@ -4,8 +4,11 @@ use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('panel-api')->controller(PortalController::class)->group(function () {
+    Route::post('google-start','googleStart')->middleware('throttle:panel-verify');
+    Route::post('google-finish','googleFinish')->middleware('throttle:panel-verify');
     Route::get('session', 'session');
     Route::post('login', 'login')->middleware('throttle:panel-login');
+    Route::post('login-verify', 'verifyLogin')->middleware('throttle:panel-verify');
     Route::post('register', 'register')->middleware('throttle:panel-login');
     Route::post('logout', 'logout');
     Route::match(['get','post'],'homepage','homepage');
@@ -21,6 +24,7 @@ Route::prefix('panel-api')->controller(PortalController::class)->group(function 
     Route::post('product', 'product');
     Route::get('product-search', 'productSearch')->middleware('throttle:120,1');
     Route::post('merge-product', 'mergeProduct');
+    Route::post('bulk-products', 'bulkProducts');
     Route::post('bulk-merge-products', 'bulkMergeProducts');
     Route::post('auto-merge-product','autoMergeProduct');
     Route::post('archive-vendor-product','archiveVendorProduct');
@@ -66,4 +70,7 @@ Route::post('panel-api/security', [PortalController::class,'security'])->middlew
 
 Route::get('panel-api/csv-sections',[\App\Http\Controllers\CsvController::class,'index']);
 Route::get('panel-api/csv-download',[\App\Http\Controllers\CsvController::class,'download']);
+Route::post('panel-api/csv-match',[\App\Http\Controllers\CsvController::class,'matches'])->middleware('throttle:60,1');
 Route::post('panel-api/csv-import',[\App\Http\Controllers\CsvController::class,'upload'])->middleware('throttle:120,1');
+
+Route::match(['get','post'],'panel-api/footer-settings',[\App\Http\Controllers\FooterSettings::class,'manage']);

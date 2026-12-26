@@ -9,7 +9,8 @@ WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/public ./public
-COPY i18n.mjs server.mjs menu-cache.mjs seo.mjs package.json ./
+COPY home-rails.mjs loading.html policy.mjs i18n.mjs server.mjs menu-cache.mjs seo.mjs product-link.mjs package.json ./
 USER node
+RUN node --input-type=module -e "await import('./seo.mjs')"
 EXPOSE 8080
 CMD ["node","server.mjs"]

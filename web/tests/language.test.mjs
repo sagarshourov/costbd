@@ -19,7 +19,7 @@ test('display digits and translation fallback preserve unknown labels',()=>{
   assert.equal(translate('en','Security'),'Security')
 })
 test('Bangla metadata keeps canonical links and merchant names intact',()=>{
-  const page={lang:'bn',heading:'Phones',path:'/store/phones',menu:{demo:false},canonical:'/store/phones?page=2',list:{page:2,pages:2}}
+  const page={lang:'bn',heading:'Phones',path:'/store/phones',canonical:'/store/phones?page=2',list:{page:2,pages:2}}
   assert.equal(pageHeading(page,'bn'),'Phones')
   const html=head(metadata(page,'bn'),'https://costbd.com')
   assert.match(html,/bn_BD/)
@@ -28,7 +28,7 @@ test('Bangla metadata keeps canonical links and merchant names intact',()=>{
   assert.equal(metadata(page,'en'),page)
 })
 test('search input stays escaped in translated metadata',()=>{
-  const props={lang:'bn',path:'/products',menu:{demo:false},heading:'Search',params:{q:'</title><img>'},noindex:true}
+  const props={lang:'bn',path:'/products',heading:'Search',params:{q:'</title><img>'},noindex:true}
   const html=head(metadata(props,'bn'),'https://costbd.com')
   assert.ok(html.includes('অনুসন্ধানের ফলাফল'))
   assert.ok(!html.includes('<img>'))

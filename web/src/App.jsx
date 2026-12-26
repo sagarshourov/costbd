@@ -1,7 +1,10 @@
+import {storeLink} from './outbound.mjs'
+import Legal from './Legal'
+import BrandDirectory, {BrandMark} from './BrandDirectory'
 import StorePage from './StorePage'
 import {HomeLogo} from './HomepageManager'
 import {pageHeading} from '../i18n.mjs'
-import {useLanguage, LanguageButton} from './Language'
+import {useLanguage} from './Language'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   Heart,
@@ -15,133 +18,15 @@ import {
   ChartNoAxesCombined,
   Scale,
   ArrowLeft,
-  X,
   Info,
-  UserRound,
-  Gift, PackageSearch, Tag, ShoppingBag,
+  Gift, Tag, ShoppingBag,
 } from 'lucide-react'
 
-import { Cart } from './Commerce'
+import { Header, Home, Footer, CategoryLinks, Help } from './Shop'
 import { portal } from './portal-api'
 const money = (n) =>
   n == null ? 'Unknown' : '৳' + (n / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })
-const link = (p) => '/product/' + p.slug + '?sku=' + encodeURIComponent(p.sku)
-function Brand() {
-  
-
-  return (
-    <a href="/" className="brand">
-      <img alt="" width="34" height="34" src="/favicon.svg" />
-      Cost<span>BD</span>
-    </a>
-  )
-}
-function Header({ menu, saved, params, path, account }) {
-  const { tr, digits } = useLanguage()
-
-  const ref = useRef()
-  useEffect(() => {
-    const close = (e) => {
-      if (!ref.current?.contains(e.target) || e.key === 'Escape') ref.current?.removeAttribute('open')
-    }
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('keydown', close)
-    return () => {
-      document.removeEventListener('pointerdown', close)
-      document.removeEventListener('keydown', close)
-    }
-  }, [])
-  return (
-    <header>
-      <div className="wrap bar">
-        <Brand />
-        <form action="/products" role="search">
-          <Search size={20} />
-          <input
-            type="search"
-            name="q"
-            maxLength={80}
-            defaultValue={params.q}
-            aria-label={tr("Search products")}
-            placeholder={tr("Search products or stores…")}
-          />
-          <button>{tr("Search")}</button>
-        </form>
-        <div className="tools">
-          <LanguageButton />
-          <details className="account-nav">
-            <summary>
-              <UserRound size={20} />
-              {account?.user ? tr("My panel") : tr("Sign in")}
-              <ChevronDown size={13} />
-            </summary>
-            <div className="drop">
-              <a href="/customer">{tr("Customer panel")}</a>
-              <a href="/vendor">{tr("Vendor panel")}</a>
-              <a href="/admin">{tr("Admin panel")}</a>
-            </div>
-          </details>
-          <a href="/saved" aria-label={tr("Saved")}>
-            <Heart size={21} />
-            {tr("Saved")}{saved.length > 0 && <b>{digits(saved.length)}</b>}
-          </a>
-          <Cart account={account} demo={menu.demo} />
-          <a href="/stores">
-            <Store size={21} />
-            {tr("Stores")}
-          </a>
-        </div>
-      </div>
-      <div className="wrap nav">
-        <details ref={ref}>
-          <summary>
-            <LayoutGrid size={17} />
-            {tr("All categories")}
-            <ChevronDown size={15} />
-          </summary>
-          <div className="drop">
-            {menu.categories.map((c) => (
-              <a href={'/category/' + c.slug} key={c.slug}>
-                {tr(c.name)}
-              </a>
-            ))}
-            <a href="/products">{tr("All products")}</a>
-          </div>
-        </details>
-        <nav>
-          {menu.categories.slice(0, 6).map((c) => (
-            <a
-              key={c.slug}
-              className={path === '/category/' + c.slug ? 'active' : ''}
-              href={'/category/' + c.slug}
-            >
-              {tr(c.name)}
-            </a>
-          ))}
-        </nav>
-        <a href="/deals" className="hot">
-          <Flame size={17} fill="#ff772f" stroke="#ff772f" />
-          {tr("Today's deals")}
-        </a>
-      </div>
-    </header>
-  )
-}
-function Hero({ items }) {
-  const { locale } = useLanguage()
-  const bn = locale === 'bn-BD'
-  const [slide,setSlide] = useState(0)
-  const slides = bn ? [['স্মার্ট কেনাকাটা','আরও সাশ্রয়'],['সেরা অফার','সেরা দাম'],['দাম তুলনা করুন','সঠিক পণ্য বাছুন'],['নতুন পণ্য','নতুন সাশ্রয়']] : [['Shop Smarter','Save More'],['Best Deals','Better Prices'],['Compare Prices','Choose Wisely'],['Discover More','Spend Less']]
-  const unique = [...new Map(items.filter(p=>p.image).map(p=>[p.slug,p])).values()]
-  const preferred = ['apple-iphone-13-pro','apple-macbook-pro-14','apple-airpods','apple-watch-series-4'].map(slug=>unique.find(p=>p.slug===slug)).filter(Boolean)
-  const pool = [...new Map([...preferred,...unique].map(p=>[p.slug,p])).values()]
-  const picks = Array.from({length:Math.min(4,pool.length)},(_,i)=>pool[(i+slide)%pool.length])
-  return <section className="hero home-hero">
-    <div className="copy"><div className="home-kicker">✓ {bn?'সেরা অফার। সেরা দোকান।':'Best Deals. Best Stores.'}</div><h1>{slides[slide][0]}<br/><span>{slides[slide][1]}</span></h1><p>{bn?'বিভিন্ন দোকানের দাম তুলনা করে সেরা অফার পান!':'Compare prices from multiple stores and get the best deal!'}</p><a className="btn" href="/products">{bn?'কেনাকাটা করুন':'Shop Now'} <ArrowRight size={18}/></a></div>
-    <div className="home-hero-art" aria-label={bn?'নির্বাচিত পণ্য':'Featured products'}>{picks.map((p,i)=><a key={p.slug} className={'home-art-item art-'+i} href={link(p)}><img src={p.image} alt={p.name}/></a>)}<Tag className="home-hero-tag" size={54}/></div>
-    <div className="home-dots">{slides.map((_,i)=><button key={i} type="button" aria-label={'Slide '+(i+1)} aria-pressed={slide===i} onClick={()=>setSlide(i)}/>)}</div>
-  </section>
-}
+import {productLink as link} from '../product-link.mjs'
 function Title({ children, href, label }) {
   
 
@@ -227,24 +112,6 @@ function Grid({ items, state }) {
     </div>
   )
 }
-function Home({ menu, deals, list, state, homeStores, coupons = [] }) {
-  const { tr, locale } = useLanguage()
-  const bn = locale === 'bn-BD'
-  const [brand,setBrand] = useState('')
-  const [sort,setSort] = useState('popular')
-  const items = [...new Map([...deals.items,...list.items].map(p=>[p.sku,p])).values()]
-  const brands = (menu.brands || []).filter(b=>typeof b==='string' && items.some(p=>p.brand===b || p.name.toLowerCase().startsWith(b.toLowerCase())))
-  const visible = items.filter(p=>!brand || p.brand===brand || p.name.toLowerCase().startsWith(brand.toLowerCase()))
-  if(sort!=='popular') visible.sort((a,b)=>sort==='low'? (a.price_minor??Infinity)-(b.price_minor??Infinity):(b.price_minor??-1)-(a.price_minor??-1))
-  const c = coupons[0]
-  return <>
-    <Hero items={items}/>
-    {c && <section className="home-coupon-strip"><div className="home-coupon-heading"><Tag size={34}/><div><h2>{tr('Store coupons')}</h2><small>{bn?'দোকানের বিশেষ কুপন':'Grab exclusive coupons from top stores'}</small></div></div><div className="home-coupon-info"><span className="home-coupon-code">{c.code}</span><div><strong>{c.code} · {c.store}</strong><div>{c.terms}</div><small>{tr('Expires')} {c.ends_at} UTC</small></div></div><a className="outline" href="/deals">{bn?'কুপন দেখুন':'View Coupon'} <ArrowRight size={15}/></a><a className="home-all-coupons" href="/deals">{bn?'সব কুপন':'See all coupons'} <ArrowRight size={15}/></a></section>}
-    {items.length>0 && <section className="home-products"><div className="home-products-heading"><div className="store-heading-copy"><Flame size={36} fill="#ff972e" stroke="#ff972e"/><div><h2>{tr("Today's deals")}</h2><p>{bn?'সেরা দামে সেরা পণ্য':'Top products with amazing prices'}</p></div></div><div className="listing-filters"><select aria-label={tr('Brand')} value={brand} onChange={e=>setBrand(e.target.value)}><option value="">{tr('All brands')}</option>{brands.map(b=><option key={b}>{b}</option>)}</select><select aria-label={tr('Sort products')} value={sort} onChange={e=>setSort(e.target.value)}><option value="popular">{tr('Featured first')}</option><option value="low">{tr('Total, low to high')}</option><option value="high">{tr('Total, high to low')}</option></select></div></div><Grid state={state} items={visible}/></section>}
-    {(homeStores ?? menu.stores).length > 0 && <><div className="store-section-heading"><div className="store-heading-copy"><Store size={32}/><div><h2>{tr("Top Stores")}</h2><p>{tr("Explore stores and compare prices")}</p></div></div><a href="/stores">{tr("View all stores")} <ArrowRight size={16}/></a></div><Stores homepage menu={{...menu,stores:homeStores ?? menu.stores.slice(0,10)}} /></>}
-    <StorePromo />
-  </>
-}
 function Stores({ menu, homepage = false }) {
   const { tr } = useLanguage()
   return (
@@ -261,53 +128,33 @@ function Stores({ menu, homepage = false }) {
     </div>
   )
 }
-function StorePromo() {
-  const { tr } = useLanguage()
-  return <section className="store-promo">
-    <div className="store-promo-gift" aria-hidden="true"><Gift size={64} strokeWidth={1.5}/></div>
-    <div className="store-promo-copy"><h2>{tr("Save More with CostBD")}</h2><p>{tr("Compare. Choose. Save.")}</p></div>
-    <a className="store-promo-cta" href="/products">{tr("Start Shopping")} <ArrowRight size={16}/></a>
-    <div className="store-promo-features">{[[Scale,"Compare prices"],[PackageSearch,"Browse products"],[Tag,"Current offers"],[ShoppingBag,"Stores"]].map(([Icon,label])=><span key={label}><Icon size={25}/>{tr(label)}</span>)}</div>
-  </section>
-}
 function History({ points }) {
   const { tr, digits, locale } = useLanguage()
 
-  if (points.length < 2) return <p>{tr("More observations are needed for a price history.")}</p>
-  const prices = points.map((x) => Number(x.price_minor)),
-    max = Math.max(...prices)
-  return (
-    <>
-      <p>{tr("Lowest item price by date across currently available offers. Delivery excluded.")}</p>
-      <div className="chart">
-        {points.map(({ day, price_minor: p }) => (
-          <div className="hist" key={day}>
-            <b>{digits(tr(money(p)))}</b>
-            <span style={{ height: Math.max(2, (92 * Number(p)) / max) + 'px' }}></span>
-            <small>
-              {new Date(day + 'T00:00:00Z').toLocaleDateString(locale, {
-                day: 'numeric',
-                month: 'short',
-                timeZone: 'UTC',
-              })}
-            </small>
-          </div>
-        ))}
-      </div>
-    </>
-  )
+  if (!points.length) return <p>{tr("More observations are needed for a price history.")}</p>
+  const prices=points.map(x=>Number(x.price_minor)), low=Math.min(...prices), high=Math.max(...prices), latest=prices[prices.length-1];
+  const coords=prices.map((p,i)=>[40+(points.length===1?320:i*640/(points.length-1)),35+(high===low?70:140*(high-p)/(high-low))]);
+  return <div className="pd-history"><p>Observed item prices · delivery excluded</p><svg viewBox="0 0 720 210" role="img" aria-label="Observed price history"><path d="M40 35V175H680" fill="none" stroke="var(--line)"/><polyline points={coords.map(c=>c.join(',')).join(' ')} fill="none" stroke="var(--green)" strokeWidth="3"/>{coords.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="5" fill="var(--green)"><title>{points[i].day}: {money(prices[i])}</title></circle>)}</svg><div className="pd-dates"><span>{points[0].day}</span><span>{points[points.length-1].day}</span></div><div className="pd-stats">{[['Lowest',low],['Latest observed',latest],['Highest',high]].map(([k,v])=><div key={k}><small>{k}</small><strong>{digits(money(v))}</strong></div>)}</div></div>
 }
-function Detail({ detail, menu, state }) {
+function PriceTarget({sku,state}) {
+  const [target,setTarget]=useState(''), [message,setMessage]=useState(''), [busy,setBusy]=useState(false);
+  async function submit(e){e.preventDefault();setBusy(true);setMessage('');try{await state.setTarget(sku,Math.round(Number(target)*100));setMessage('Price target saved. Check your customer panel for notifications.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}
+  return <div className="pd-alert"><strong>Waiting for a better price?</strong>{state.account?.user?.role==='customer'?<form onSubmit={submit}><input aria-label="Target price in BDT" type="number" min="0.01" max="1000000000" step="0.01" required placeholder="Target price (BDT)" value={target} onChange={e=>setTarget(e.target.value)}/><button className="btn" disabled={busy}>Alert me</button></form>:<a href="/customer">Sign in to set a price alert</a>}<p role="status">{message}</p></div>
+}
+
+function Detail({ detail, state }) {
   const { tr, digits, locale } = useLanguage()
 
   const { product: p, variants, selected, offers, history, specs } = detail
-  const [itemSort, setSort] = useState(false),
-    [chosen, setChosen] = useState(null)
-  const ref = useRef()
+  const [itemSort, setSort] = useState(false)
   const [galleryImage,setGalleryImage]=useState(null)
   const gallery=Array.from(new Set([p.image,...(p.gallery||[])].filter(Boolean)))
   const rows = itemSort ? [...offers].sort((a, b) => a.price_minor - b.price_minor) : offers
   const best = offers[0]
+  const lowest = offers.length ? Math.min(...offers.map(o=>Number(o.price_minor))) : null
+  const entries = Object.entries(specs || {}).filter(([k,v])=>v!=null && v!=='')
+  const specText = v => typeof v==='object' ? JSON.stringify(v) : String(v)
+  const related = detail.related || []
   const [storeOffer, setStoreOffer] = useState(null)
   const activeOffer = offers.find(o => String(o.offer_id) === storeOffer) || best
   return (
@@ -331,7 +178,7 @@ function Detail({ detail, menu, state }) {
             ))}
           </div>
           <p>
-            {p.description || specs?.Feature} · {tr(specs?.Condition || "")}
+            {selected.label}
           </p>
           </div><div className="comparison-summary">
           {best ? (
@@ -348,7 +195,7 @@ function Detail({ detail, menu, state }) {
                 </select>
                 <strong>{activeOffer.store}: {digits(money(activeOffer.price_minor))}</strong>
                 <small>{tr("Delivery")}: {digits(tr(money(activeOffer.delivery_minor)))} · {tr("Total")}: {digits(tr(money(activeOffer.total_minor)))}</small>
-                {activeOffer.purchase_type !== 'external' ? <button className="btn" onClick={()=>window.dispatchEvent(new CustomEvent('costbd-add',{detail:{...activeOffer,name:p.name}}))}>{tr("Add to cart")}</button> : Number(activeOffer.has_destination) ? <a className="btn" href={'/go/'+activeOffer.offer_id} target="_blank" rel="sponsored nofollow noopener">{tr("Visit store")} <ArrowUpRight size={16}/></a> : <button className="outline" onClick={()=>{setChosen(activeOffer);ref.current.showModal()}}>{tr("Demo offer")}</button>}
+                {activeOffer.purchase_type !== 'external' ? <button className="btn" onClick={()=>window.dispatchEvent(new CustomEvent('costbd-add',{detail:{...activeOffer,name:p.name}}))}>{tr("Add to cart")}</button> : <a className="btn" {...storeLink(activeOffer)}>{tr("Visit store")} <ArrowUpRight size={16}/></a>}
                 <a className="outline" href="#offers">{tr("Compare prices")}</a>
               </div>
             </>
@@ -357,6 +204,8 @@ function Detail({ detail, menu, state }) {
           )}
         </div>
       </section>
+      <PriceTarget sku={selected.sku} state={state}/>
+      <section className="pd-panel"><h2>{p.name}: key facts</h2><div className="pd-facts">{[['Brand',p.brand],['Model / variant',selected.label],['Category',p.category],['Stores compared',new Set(offers.map(o=>o.store_slug)).size],['Lowest available price',money(lowest)],['Official price',specs?.['Official price']||'Not available'],['Last checked',offers.map(o=>o.observed_at).filter(Boolean).sort().pop()||'Not available']].map(([k,v])=><div key={k}><span>{k}</span><strong>{v}</strong></div>)}</div>{entries.length>0&&<ul className="pd-highlights">{entries.slice(0,5).map(([k,v])=><li key={k}>{k}: {specText(v)}</li>)}</ul>}</section>
       <section id="offers" className="comparison-table">
         <div className="row">
           <h2>{tr("Store prices")}</h2>
@@ -401,18 +250,8 @@ function Detail({ detail, menu, state }) {
               </div>
               {o.purchase_type && o.purchase_type !== 'external' ? (
                 <button className="btn" onClick={()=>window.dispatchEvent(new CustomEvent('costbd-add',{detail:{...o,name:p.name}}))}>{tr("Add to cart")}</button>
-              ) : !Number(o.has_destination) ? (
-                <button
-                  className="outline"
-                  onClick={() => {
-                    setChosen(o)
-                    ref.current.showModal()
-                  }}
-                >
-                  {tr("Demo offer")} <ArrowUpRight size={16} />
-                </button>
               ) : (
-                <a className="btn" href={'/go/' + o.offer_id} target="_blank" rel="sponsored nofollow noopener">
+                <a className="btn" {...storeLink(o)}>
                   {tr("Buy on")} {o.store} <ArrowUpRight size={16} />
                 </a>
               )}
@@ -422,9 +261,7 @@ function Detail({ detail, menu, state }) {
         {best?.previous_minor && (
           <p className="note">
             {tr("Previous price")} {digits(tr(money(best.previous_minor)))} ·{' '}
-            {menu.demo
-              ? tr("Illustrative discount")
-              : tr("Lowest price observed at this store in the 30 days before the drop")}
+            {tr("Lowest price observed at this store in the 30 days before the drop")}
           </p>
         )}
         <p className="note">
@@ -436,28 +273,11 @@ function Detail({ detail, menu, state }) {
         <ChartNoAxesCombined size={22} />
         {tr("30-day price history")}
       </Title>
-      <History points={history} />
-      <dialog ref={ref}>
-        <button className="heart" aria-label={tr("Close offer")} onClick={() => ref.current.close()}>
-          <X size={18} />
-        </button>
-        {chosen && (
-          <>
-            <span className="eyebrow">{tr("Demo offer ·")} {chosen.store}</span>
-            <h2>{p.name}</h2>
-            <p>{selected.label}</p>
-            <div className="amount">{digits(tr(money(chosen.price_minor)))}</div>
-            <p>
-              {tr("Delivery")} {chosen.delivery_minor === 0 ? tr("is free") : digits(tr(money(chosen.delivery_minor)))} {tr("· Total")}{' '}
-              {digits(tr(money(chosen.total_minor)))}
-            </p>
-            <p>{tr("This example uses a fictional store. Purchasing is disabled.")}</p>
-            <button className="btn" onClick={() => ref.current.close()}>
-              {tr("Back to comparisons")}
-            </button>
-          </>
-        )}
-      </dialog>
+      <History points={history || []} />
+      <section className="pd-panel"><h2>Specifications</h2>{entries.length?<dl className="pd-specs">{entries.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{specText(v)}</dd></div>)}</dl>:<p>No specifications provided.</p>}</section>
+      <section className="pd-panel"><h2>About {p.name}</h2><p className="pd-description">{p.description || 'No product description provided.'}</p>{specs?.['Bangla description']&&<p lang="bn" className="pd-bangla">{specText(specs['Bangla description'])}</p>}</section>
+      <section className="pd-panel pd-faq"><h2>Frequently asked questions</h2><details><summary>What is the current lowest available price?</summary><p>{money(lowest)}</p></details><details><summary>How many stores are compared?</summary><p>{new Set(offers.map(o=>o.store_slug)).size} stores with eligible offers.</p></details><details><summary>How can I buy this product?</summary><p>Choose an available store above. External offers open the seller website; direct offers can be added to your cart.</p></details></section>
+      {related.length>0&&<><section className="pd-panel"><h2>Compare similar products</h2><div className="pd-alternatives">{related.slice(0,3).map(r=><a key={r.sku} href={link(r)}><strong>{r.name}</strong><span>From {money(r.price_minor)}</span></a>)}</div></section><Title>More in {p.category}</Title><Grid items={related} state={state}/></>}
     </>
   )
 }
@@ -530,7 +350,7 @@ function DealsIntro({coupons = []}) {
     <div id="deal-products"/>
   </>
 }
-function Listing({ path, list, params, heading, menu, state, coupons }) {
+function Listing({ path, list, params, heading, menu, state, coupons, brandPage }) {
   const { tr, digits } = useLanguage()
 
   const url = (page) => {
@@ -541,14 +361,15 @@ function Listing({ path, list, params, heading, menu, state, coupons }) {
   return (
     <>
       <div className="crumb">
-        <a href="/">{tr("Home")}</a> / {heading}
+        <a href="/">{tr("Home")}</a> / {brandPage&&<><a href="/brands">{tr("All brands")}</a> / </>}{heading}
       </div>
+      <CategoryLinks menu={menu} path={path}/>
       {path === '/deals' && <DealsIntro coupons={coupons} />}
       <div className="row">
-        <h1>{heading}</h1>
+        <h1 className={brandPage?'brand-page-title':undefined}>{brandPage?.logo&&<BrandMark item={brandPage}/>}{heading}</h1>
         {list && (
           <div className="listing-filters">
-          <select aria-label={tr('Brand')} value={params.brand || ''} onChange={event=>{
+          {!brandPage&&<select aria-label={tr('Brand')} value={params.brand || ''} onChange={event=>{
             const query=new URLSearchParams(params)
             query.delete('page')
             if (event.target.value) query.set('brand',event.target.value)
@@ -557,7 +378,7 @@ function Listing({ path, list, params, heading, menu, state, coupons }) {
           }}>
             <option value="">{tr('All brands')}</option>
             {(menu.brands || []).map(brand=><option key={brand} value={brand}>{brand}</option>)}
-          </select>
+          </select>}
           <select
             aria-label={tr("Sort products")}
             value={params.sort || 'popular'}
@@ -607,13 +428,16 @@ function Listing({ path, list, params, heading, menu, state, coupons }) {
 export default function App(props) {
   const { tr, lang } = useLanguage()
 
+  const [open,setOpen]=useState(false)
+  const dialog=useRef(null)
+  const help=()=>{setOpen(false);dialog.current.showModal()}
   const [account, setAccount] = useState(null)
   const [saveError, setSaveError] = useState('')
   const saving = useRef(false)
   const [saved, set] = useState([]),
     [ready, mark] = useState(false),
     [warn, warning] = useState(false)
-  const key = 'costbd.' + (props.menu.demo ? 'demo' : 'live') + '.saved'
+  const key = 'costbd.live.saved'
   useEffect(() => {
     try {
       const a = JSON.parse(localStorage.getItem(key) || '[]')
@@ -659,40 +483,31 @@ export default function App(props) {
   const state = {
     saved,
     ready,
+    account,
+    setTarget: async (sku,target_minor)=>{if(!account?.csrf) throw new Error('Please sign in.');const result=await portal('watch',{sku,target_minor},account.csrf);set(result.saved)},
     toggle: (sku) =>
       persist(saved.includes(sku) ? saved.filter((i) => i !== sku) : [sku, ...saved].slice(0, 50)),
     clearUnavailable: (items) => persist(items.map((p) => p.sku)),
   }
   return (
-    <>
-      <Header {...props} saved={saved} account={account} />
-      <main className={props.shop && !props.detail ? "wrap store-page-wrap" : props.path === "/deals" ? "wrap deals-page" : props.path === "/" ? "wrap home-reference" : "wrap"}>
-        {saveError && <p role="alert">{tr(saveError)}</p>}
+    <div className={props.path==='/'?'cb-site cb-front':props.directory||props.brandPage?'cb-site cb-brand-view':'cb-site'}>
+      <Header {...props} saved={saved} account={account} {...{open,setOpen,help}} />
+      <Help dialog={dialog}/>
+      <main className={props.shop && !props.detail ? "wrap store-page-wrap" : props.path === "/deals" ? "wrap deals-page" : props.path === "/" ? "cb-home" : "wrap"}>
+        {saveError && !props.legal && <p role="alert">{tr(saveError)}</p>}
         {warn && <p role="alert">{tr("This browser cannot save your list permanently.")}</p>}
         {props.path !== '/deals' && props.path !== '/' && !props.shop && props.coupons?.length > 0 && <section><h2>{tr("Store coupons")}</h2>{props.coupons.map(c=><article key={c.store+c.code} style={{padding:16,border:"1px solid #ddd",marginBottom:10,borderRadius:8}}><strong>{c.code} · {c.store}</strong><p>{c.terms}</p><small>{tr("Expires")} {c.ends_at} {tr("UTC · Confirm eligibility with the store.")}</small></article>)}</section>}
-        {props.detail ? (
+        {props.legal ? <Legal path={props.path}/> : props.directory ? <BrandDirectory items={props.directory}/> : props.detail ? (
           <Detail key={props.detail.selected.sku} {...props} state={state} />
         ) : props.shop ? (
           <StorePage {...props} state={state} Card={Card} Save={Save} />
         ) : props.path === '/' ? (
-          <Home {...props} state={state} />
+          <Home {...props} state={state} showMenu={()=>{window.scrollTo(0,0);setOpen(true)}} />
         ) : (
           <Listing {...props} heading={pageHeading(props, lang)} state={state} />
         )}
       </main>
-      <footer>
-        <div className="wrap">
-          <Brand />
-          <a href="/products">{tr("All products")}</a>
-          <a href="/deals">{tr("Deals")}</a>
-          <a href="/stores">{tr("Stores")}</a>
-          <a href="/saved" aria-label={tr("Saved")}>{tr("Saved")}</a>
-          <a href="/customer">{tr("Customer panel")}</a>
-          <a href="/vendor">{tr("Vendor panel")}</a>
-          <a href="/admin">{tr("Admin panel")}</a>
-          <span>{tr("Bangladesh · BDT")}</span>
-        </div>
-      </footer>
-    </>
+      <Footer menu={props.menu} links={props.links} help={help}/>
+    </div>
   )
 }

@@ -11,8 +11,8 @@ class CsvDownloadTest extends TestCase
 
     public function test_admin_can_download_products_and_template(): void
     {
-        $this->seed();
-        $admin = User::factory()->create(['role'=>'admin','demo'=>true]);
+        $this->createCatalog();
+        $admin = User::factory()->create(['role'=>'admin','otp_secret'=>encrypt('TEST')]);
         $this->actingAs($admin)->withSession(['panel_version'=>$admin->session_version]);
         foreach (['', '&template=1'] as $suffix) {
             $response = $this->getJson('/panel-api/csv-download?section=products'.$suffix);
@@ -24,7 +24,7 @@ class CsvDownloadTest extends TestCase
 
     public function test_customer_cannot_download_catalogue_csv(): void
     {
-        $customer = User::factory()->create(['role'=>'customer','demo'=>true]);
+        $customer = User::factory()->create(['role'=>'customer']);
         $this->actingAs($customer)->withSession(['panel_version'=>$customer->session_version]);
         $this->getJson('/panel-api/csv-download?section=products')->assertForbidden();
     }

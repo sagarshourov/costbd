@@ -19,7 +19,7 @@ class StoreLogoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed();
+        $this->createCatalog();
         $this->dir = sys_get_temp_dir().'/logos-'.Str::uuid();
         config(['catalog.logo_directory'=>$this->dir]);
     }
@@ -39,7 +39,7 @@ class StoreLogoTest extends TestCase
 
     public function test_admin_upload_keep_replace_and_remove(): void
     {
-        $admin = User::factory()->create(['role'=>'admin','demo'=>true]);
+        $admin = User::factory()->create(['role'=>'admin','otp_secret'=>encrypt('TEST')]);
         $body = ['name'=>'Logo Shop','host'=>'logoshop.example','active'=>'1'];
         $id = $this->actingAs($admin)->post('/panel-api/store', $body+['logo_file'=>$this->logo()], ['Accept'=>'application/json'])
             ->assertOk()->json('id');
@@ -58,7 +58,7 @@ class StoreLogoTest extends TestCase
 
     public function test_vendor_profile_is_scoped_and_validated(): void
     {
-        $vendor = User::factory()->create(['role'=>'vendor','demo'=>true,'store_id'=>1]);
+        $vendor = User::factory()->create(['role'=>'vendor','store_id'=>1]);
         $other = DB::table('stores')->find(2);
         $body = ['name'=>'Owner','phone'=>'01700000000','business_address'=>'Khulna','store_name'=>'New shop'];
         $this->actingAs($vendor)->post('/panel-api/profile',$body+['logo_file'=>$this->logo()],['Accept'=>'application/json'])
@@ -75,7 +75,43 @@ class StoreLogoTest extends TestCase
         $this->assertSame($store->logo,DB::table('stores')->find(1)->logo);
         $this->postJson('/panel-api/profile',$body+['remove_logo'=>1])->assertOk();
         $this->assertNull(DB::table('stores')->find(1)->logo);
-        $this->actingAs(User::factory()->create(['role'=>'customer','demo'=>true]))
+        $this->actingAs(User::factory()->create(['role'=>'customer']))
             ->post('/panel-api/profile',['name'=>'Buyer','logo_file'=>$this->logo()],['Accept'=>'application/json'])->assertUnprocessable();
+    }
+
+    public function test_brand_upload_and_removal_use_separate_paths(): void
+    {
+        $admin = User::factory()->create(['role'=>'admin','otp_secret'=>encrypt('TEST')]);
+        $body = ['name'=>'Local Brand','active'=>'1'];
+        $id = $this->actingAs($admin)->post('/panel-api/brand',$body+['logo_file'=>$this->logo()],['Accept'=>'application/json'])
+            ->assertOk()->json('id');
+        $body['id']=$id;
+        $brand=DB::table('brands')->where('id',$id);
+        $path=$brand->value('logo');
+        $this->assertStringStartsWith('/uploads/brand-', $path);
+        $this->assertFileExists($this->dir.'/'.basename($path));
+        $this->postJson('/panel-api/brand',$body)->assertOk();
+        $this->assertSame($path,$brand->value('logo'));
+        $this->postJson('/panel-api/brand',$body+['remove_logo'=>1])->assertOk();
+        $this->assertNull($brand->value('logo'));
+        $this->assertFileDoesNotExist($this->dir.'/'.basename($path));
+    }
+
+    public function test_gallery_files_and_failed_product_cleanup_use_configured_folder(): void
+    {
+        $admin = User::factory()->create(['role'=>'admin','otp_secret'=>encrypt('TEST')]);
+        $body = ['name'=>'Camera ZYX','brand'=>'Apple','description'=>'Test','category_id'=>1,'confirm_distinct'=>true,'label'=>'Black','sku'=>'PHOTO-123'];
+        $id = $this->actingAs($admin)->post('/panel-api/product', $body + ['photos'=>[$this->logo(),$this->logo()]], ['Accept'=>'application/json'])->assertOk()->json('id');
+        $row = DB::table('products')->find($id);
+        $gallery = json_decode($row->gallery,true);
+        $this->assertCount(2,$gallery);
+        foreach ($gallery as $url) {
+            $this->assertStringStartsWith('/uploads/',$url);
+            $this->assertFileExists($this->dir.'/'.basename($url));
+        }
+        $body['brand']='Nonexistent';
+        $body['sku']='PHOTO-124';
+        $this->post('/panel-api/product', $body + ['photo'=>$this->logo()], ['Accept'=>'application/json'])->assertUnprocessable();
+        $this->assertCount(2, File::files($this->dir));
     }
 }

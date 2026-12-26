@@ -20,8 +20,12 @@ services:
     volumes:
       - uploads:/var/www/uploads
     environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      COSTBD_UPLOAD_DIR: /var/www/uploads
       APP_NAME: CostBD
-      APP_ENV: local
+      APP_ENV: production
       APP_DEBUG: "false"
       APP_URL: ${SITE_URL:-http://localhost:8080}
       APP_KEY: ${APP_KEY:?Run sh start.sh}
@@ -36,10 +40,6 @@ services:
       SESSION_DRIVER: database
       SESSION_COOKIE: costbd_session
       SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
-      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
-      DEMO_VENDOR_PASSWORD: ${DEMO_VENDOR_PASSWORD:-}
-      DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:-}
-      COSTBD_DEMO: ${COSTBD_DEMO:-true}
       AFFILIATE_WEBHOOK_KEYS: ${AFFILIATE_WEBHOOK_KEYS:-}
       AFFILIATE_PUBLISHER_RATE_BPS: ${AFFILIATE_PUBLISHER_RATE_BPS:-0}
       MARKETPLACE_COMMISSION_BPS: ${MARKETPLACE_COMMISSION_BPS:-0}
@@ -63,6 +63,10 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:8080}
       PORT: 8080
       NODE_ENV: production
+      FACEBOOK_URL: ${FACEBOOK_URL:-}
+      YOUTUBE_URL: ${YOUTUBE_URL:-}
+      INSTAGRAM_URL: ${INSTAGRAM_URL:-}
+      TIKTOK_URL: ${TIKTOK_URL:-}
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:8080"
     depends_on:
@@ -75,4 +79,5 @@ services:
       retries: 12
 volumes:
   db:
+    name: ${COSTBD_DB_VOLUME:-costbd_db_live}
   uploads:

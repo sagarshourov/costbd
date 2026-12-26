@@ -2,15 +2,15 @@
 
 ## Approved mappings
 
-Use a separate development project and a fresh database for real mappings. Stop the demo services first. Keep the generated credentials. Change COSTBD_DEMO to false in the root .env and set SITE_URL to your test origin. Use a private test origin until the catalogue is ready to index. The following commands illustrate the workflow with a reserved example domain. Replace the example JSON, product images and URLs with permitted material before use.
+Prepare a private JSON array of reviewed store mappings. Each entry needs category, product, brand, description, image, sku, label, feature, store, host, external_key, url and affiliate. The last field is Boolean. The other fields are strings. Use a valid product image path and a URL on the exact approved HTTPS domain. Replace STORE_SLUG with the store's slug.
 
 ```sh
-docker compose -p costbd-data up -d --build --wait
-docker compose -p costbd-data exec api php artisan catalog:register examples/mappings.json
-docker compose -p costbd-data exec api php artisan catalog:token example-merchant
+docker compose cp mappings.json api:/tmp/mappings.json
+docker compose exec api php artisan catalog:register /tmp/mappings.json
+docker compose exec api php artisan catalog:token STORE_SLUG
 ```
 
-Registration is an operator action. Supply reviewed rows in the same format as api/examples/mappings.json. Images are paths under web/public/images. Rebuild after adding files or copy the JSON into the container using docker compose cp. Use one consistent SKU for the identical model, storage, condition and colour. Use a distinct SKU for a different variant. This release handles new products only. One price per store per SKU is allowed. Each store has one exact approved HTTPS hostname. Repeating a matching registration leaves existing offers intact. Conflicting mappings fail the batch. The command displays the collector secret once and invalidates the previous token. Store it privately in the collector environment.
+Images are paths under web/public/images. Rebuild after adding files or copy the JSON into the container using docker compose cp. Use one consistent SKU for the identical model, storage, condition and colour. Use a distinct SKU for a different variant. This release handles new products only. One price per store per SKU is allowed. Each store has one exact approved HTTPS hostname. Repeating a matching registration leaves existing offers intact. Conflicting mappings fail the batch. The command displays the collector secret once and invalidates the previous token. Store it privately in the collector environment.
 
 ## HTTP contract
 

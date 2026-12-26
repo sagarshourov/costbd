@@ -15,12 +15,18 @@ class PortalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed();
+        $this->createCatalog();
     }
 
     private function member(string $role): User
     {
-        return User::factory()->create(['role' => $role, 'demo' => true, 'store_id' => $role === 'vendor' ? 1 : null]);
+        return User::factory()->create(['role' => $role, 'otp_secret' => $role === 'admin' ? encrypt('TEST') : null, 'store_id' => $role === 'vendor' ? 1 : null]);
+    }
+
+    private function editOffer(User $admin, array $row)
+    {
+        $product = (array) DB::table('products')->find(1, ['id','name','category_id','brand','description']);
+        return $this->actingAs($admin)->postJson('/panel-api/product', $product + ['store_offers'=>json_encode([$row])]);
     }
 
     private function registration(string $role): array
@@ -99,10 +105,15 @@ class PortalTest extends TestCase
         $v = ['price_minor' => 6500000, 'delivery_minor' => 10000, 'in_stock' => true, 'variant_id' => 1, 'store_id' => 1, 'id' => 1];
         $this->postJson('/panel-api/offer', ['store_id' => 2] + $v)->assertForbidden();
         $this->postJson('/panel-api/offer', ['id' => 2] + $v)->assertNotFound();
-        $this->postJson('/panel-api/offer', ['url' => 'https://another.example/test'] + $v)->assertUnprocessable();
-        $this->postJson('/panel-api/offer', $v)->assertOk();
+        $this->postJson('/panel-api/offer', ['url' => 'http://another.example/test'] + $v)->assertUnprocessable();
+        $this->postJson('/panel-api/offer', $v)->assertUnprocessable();
+        $this->postJson('/panel-api/offer', ['url'=>'https://pixel-mart.example/apple-iphone-13-pro-0']+$v)->assertOk();
         $this->getJson('/api/v1/products/apple-iphone-13-pro')->assertJsonPath('offers.0.total_minor', 6510000);
         $this->assertDatabaseHas('price_observations', ['offer_id' => 1, 'price_minor' => 6500000]);
+        // Cross-domain HTTPS links are accepted but vendor edits must go back to review.
+        $this->travel(2)->seconds();
+        $this->postJson('/panel-api/offer', ['url' => 'https://another.example/test'] + $v)->assertOk();
+        $this->assertDatabaseHas('offers', ['id'=>1, 'enabled'=>false, 'url'=>'https://another.example/test']);
     }
 
     public function test_store_and_offer_each_require_separate_approval(): void
@@ -115,61 +126,81 @@ class PortalTest extends TestCase
         $this->actingAs($admin)->postJson('/panel-api/moderate', ['type' => 'stores', 'id' => $vendor->store_id, 'active' => true])->assertOk();
         $id = $this->actingAs($vendor)->postJson('/panel-api/offer', $v)->assertOk()->json('id');
         $this->assertFalse(app(Catalog::class)->offers()->where('o.id', $id)->exists());
-        $this->actingAs($admin)->postJson('/panel-api/moderate', ['type' => 'offers', 'id' => $id, 'active' => true])->assertOk();
+        $this->editOffer($admin, $v + ['id'=>$id,'enabled'=>true])->assertOk();
         $this->assertTrue(app(Catalog::class)->offers()->where('o.id', $id)->exists());
         $this->postJson('/panel-api/moderate', ['type' => 'users', 'id' => $admin->id, 'active' => false])->assertForbidden();
-        $this->assertDatabaseCount('panel_events', 3);
+        $this->assertDatabaseHas('panel_events', ['action'=>'Saved offer','record_id'=>$id,'user_id'=>$admin->id]);
     }
 
     public function test_admin_can_add_a_product_and_variant_and_hide_it(): void
     {
-        DB::table('brands')->insert(['name'=>'Test','slug'=>'test','demo'=>true,'active'=>true]);
-        $data = ['name' => 'Test Camera', 'category_id' => 1, 'brand' => 'Test', 'description' => 'Test product', 'image' => '/images/123-2.webp', 'sku' => 'TEST-001', 'label' => 'Black'];
+        DB::table('brands')->insert(['name'=>'Test','slug'=>'test','active'=>true]);
+        $data = ['name' => 'Test Camera', 'category_id' => 1, 'brand' => 'Test', 'description' => 'Test product', 'image' => '/images/test.webp', 'sku' => 'TEST-001', 'label' => 'Black'];
         $id = $this->actingAs($this->member('admin'))->postJson('/panel-api/product', $data)->assertOk()->json('id');
         $this->assertDatabaseHas('variants', ['product_id' => $id, 'sku' => 'TEST-001']);
         $this->postJson('/panel-api/moderate', ['id' => $id, 'type' => 'products', 'active' => false])->assertOk();
         $this->assertDatabaseHas('products', ['id' => $id, 'published' => false]);
     }
 
-    public function test_approval_is_bound_to_an_exact_affiliate_host_and_offer(): void
+    public function test_admin_can_save_external_domains_without_manual_approval(): void
     {
         $admin = $this->member('admin');
         $vendor = $this->member('vendor');
         $link = 'https://partner.example/item?ref=costbd';
         $v = ['price_minor' => 6999000, 'delivery_minor' => 0, 'in_stock' => true, 'variant_id' => 1, 'store_id' => 1, 'id' => 1, 'url' => $link];
         $approval = ['affiliate' => true, 'approved_affiliate_host' => 'partner.example'];
-        $this->actingAs($admin)->postJson('/panel-api/offer', $v)->assertUnprocessable();
-        $this->postJson('/panel-api/offer', ['affiliate' => true] + $v)->assertUnprocessable();
-        $this->postJson('/panel-api/offer', ['url' => 'https://www.partner.example/item'] + $v + $approval)->assertUnprocessable();
-        $this->postJson('/panel-api/offer', ['url' => 'http://partner.example/item'] + $v + $approval)->assertUnprocessable();
-        $this->postJson('/panel-api/offer', ['url' => 'https://partner.example:444/item'] + $v + $approval)->assertUnprocessable();
+        $this->editOffer($admin, $v)->assertOk();
+        $this->editOffer($admin, ['affiliate' => true] + $v)->assertOk();
+        $this->editOffer($admin, ['url' => 'https://www.partner.example/item'] + $v + $approval)->assertOk();
+        $this->editOffer($admin, ['url' => 'http://partner.example/item'] + $v + $approval)->assertUnprocessable();
+        $this->editOffer($admin, ['url' => 'https://partner.example:444/item'] + $v + $approval)->assertUnprocessable();
         $this->actingAs($vendor)->postJson('/panel-api/offer', $approval + $v)->assertForbidden();
-        $this->actingAs($admin)->postJson('/panel-api/offer', $v + $approval)->assertOk();
+        $this->editOffer($admin, $v + $approval)->assertOk();
         $this->assertDatabaseHas('offers', ['id' => 1, 'url' => $link, 'approved_affiliate_host' => 'partner.example', 'affiliate' => true]);
-        $this->getJson('/api/v1/go/1')->assertNotFound();
+        $this->getJson('/api/v1/go/1')->assertRedirect($link);
         $this->actingAs($vendor)->postJson('/panel-api/offer', ['url' => 'https://partner.example/different'] + $v)->assertForbidden();
         $this->travel(2)->seconds();
         unset($v['url']);
         $this->postJson('/panel-api/offer', ['price_minor' => 5500000] + $v)->assertOk();
         $this->assertDatabaseHas('offers', ['id' => 1, 'price_minor' => 5500000, 'url' => $link, 'affiliate' => true]);
         $this->travel(2)->seconds();
-        $this->actingAs($admin)->postJson('/panel-api/offer', ['url' => 'https://pixel-mart.example/item'] + $v)->assertOk();
+        $this->editOffer($admin, ['url' => 'https://pixel-mart.example/item'] + $v)->assertOk();
         $this->assertDatabaseHas('offers', ['id' => 1, 'affiliate' => false, 'approved_affiliate_host' => null]);
     }
 
-    public function test_live_redirect_rechecks_link_approval_at_click_time(): void
+    public function test_live_redirect_accepts_different_https_domains(): void
     {
-        config(['catalog.demo' => false]);
-        DB::table('products')->where('id', 1)->update(['demo' => false]);
-        DB::table('stores')->where('id', 1)->update(['demo' => false]);
         $row = DB::table('offers')->where('id', 1);
         $url = 'https://partner.example/p?ref=abc';
         $row->update(['url' => $url, 'affiliate' => true, 'approved_affiliate_host' => 'partner.example']);
         $this->getJson('/api/v1/go/1')->assertRedirect($url);
         $row->update(['affiliate' => false]);
-        $this->getJson('/api/v1/go/1')->assertUnprocessable();
+        $this->getJson('/api/v1/go/1')->assertRedirect($url);
         $row->update(['affiliate' => true, 'url' => 'https://different.example/p']);
-        $this->getJson('/api/v1/go/1')->assertUnprocessable();
-        $this->assertDatabaseCount('outbound_clicks',1);
+        $this->getJson('/api/v1/go/1')->assertRedirect('https://different.example/p');
+        $this->assertDatabaseCount('outbound_clicks',3);
+    }
+
+    public function test_admin_offer_queue_filters_edits_and_moderates_only_selected_prices(): void
+    {
+        $admin=$this->member('admin');
+        DB::table('offers')->whereIn('id',[1,2])->update(['enabled'=>false]);
+        $path='/panel-api/admin-records?tab=offers&status=In%20review';
+        $this->actingAs($this->member('vendor'))->getJson($path)->assertForbidden();
+        $this->postJson('/panel-api/moderate',['type'=>'offers'])->assertForbidden();
+        $rows=collect($this->actingAs($admin)->getJson($path)->assertOk()->json('offers'))->keyBy('id');
+        $this->assertSame('In review',$rows[1]['offer_status']);
+        $this->getJson($path.'&q=%231')->assertOk()->assertJsonCount(1,'offers');
+        $this->postJson('/panel-api/offer',array_merge($rows[1],['price_minor'=>5000000,'original_minor'=>null]))->assertOk();
+        $batch=['type'=>'offers','active'=>true,'offers'=>[$rows[2],$rows[1]]];
+        $this->postJson('/panel-api/moderate',$batch)->assertStatus(409);
+        $this->assertDatabaseHas('offers',['id'=>2,'enabled'=>false]);
+        $batch['offers'][1]['price_minor']=5000000;
+        $this->postJson('/panel-api/moderate',$batch)->assertOk();
+        $this->getJson($path.'&q=%231')->assertJsonCount(0,'offers');
+        $this->getJson('/panel-api/admin-records?tab=offers&status=Live&q=%231')->assertJsonCount(1,'offers');
+        $this->postJson('/panel-api/moderate',['type'=>'offers','active'=>false,'offers'=>[$batch['offers'][1]]])->assertOk();
+        $this->assertDatabaseHas('offers',['id'=>1,'enabled'=>false]);
+        $this->assertDatabaseHas('offers',['id'=>2,'enabled'=>true]);
     }
 }

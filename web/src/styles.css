@@ -116,7 +116,6 @@ summary,
 .row h2,
 .seller,
 .outline,
-.demo,
 footer > div,
 .shops a,
 .pills,
@@ -245,13 +244,6 @@ summary::-webkit-details-marker {
 .drop a:hover {
   background: var(--pale);
   border-radius: 6px;
-}
-.demo {
-  color: #5e6e67;
-  font-size: 12px;
-  gap: 6px;
-  margin: 11px 0;
-  justify-content: flex-end;
 }
 .hero,
 .live {
@@ -880,10 +872,6 @@ dialog::backdrop {
   .nav {
     font-size: 13px;
   }
-  .demo {
-    justify-content: center;
-    font-size: 11px;
-  }
   .hero {
     display: block;
     min-height: 0;
@@ -1238,3 +1226,6 @@ button.language-choice:focus-visible {outline:3px solid #118969;outline-offset:2
 .home-reference{padding-top:12px}.home-reference .home-hero{min-height:clamp(300px,30vw,390px);background:linear-gradient(125deg,#d9f5ed,#effaf6 48%,#a5e1c9);border-radius:18px}.home-hero .copy{width:48%;padding:30px 0 38px 4%;pointer-events:auto}.home-hero .copy h1{margin:10px 0;font-size:clamp(36px,5vw,68px);letter-spacing:-.045em}.home-hero .copy p{max-width:340px;margin:10px 0 16px;color:#142b28}.home-kicker{display:inline-flex;border-radius:24px;padding:7px 13px;background:#bcebd3;color:#124c36;font-size:13px;font-weight:800}.home-hero-art{position:absolute;right:2%;top:5%;bottom:7%;width:54%;isolation:isolate}.home-hero-art:before{content:'';position:absolute;inset:55% -4% -10% 0;background:linear-gradient(130deg,#c8f1e0,#68c8a5);border-radius:50%;transform:rotate(-12deg)}.home-art-item{position:absolute;display:block;filter:drop-shadow(0 12px 10px #123b3433)}.home-art-item img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.art-0{left:3%;top:5%;width:34%;height:85%;z-index:3;transform:rotate(-9deg)}.art-1{left:25%;top:0;width:62%;height:85%;z-index:1}.art-2{left:55%;bottom:0;width:27%;height:45%;z-index:4}.art-3{right:0;bottom:3%;width:24%;height:58%;z-index:3}.home-hero-tag{position:absolute;right:2%;top:0;color:#008653;transform:rotate(-18deg)}.home-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:5}.home-dots button{width:9px;height:9px;border:1px solid #a2cdbd;border-radius:20px;background:#fff9;padding:0;cursor:pointer}.home-dots button[aria-pressed=true]{width:17px;background:#008653;border-color:#008653}.home-coupon-strip{display:flex;align-items:center;gap:20px;background:linear-gradient(100deg,#f5f9d9,#f1f8e4);border:1px solid #e6edd7;border-radius:15px;padding:14px 20px;margin:18px 0 24px}.home-coupon-heading,.home-coupon-info{display:flex;align-items:center;gap:12px}.home-coupon-heading{border-right:1px solid #a8c7ad;padding-right:22px}.home-coupon-heading svg{color:#008653;flex:none}.home-coupon-heading h2{font-size:19px;margin:0}.home-coupon-strip small{font-size:11px;color:#52665c}.home-coupon-info{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}.home-coupon-code{display:grid;place-items:center;background:#62b800;color:white;border-radius:50%;min-width:48px;height:48px;font-weight:800;font-size:12px;padding:4px}.home-coupon-strip .outline{width:auto;white-space:nowrap;padding:9px 14px}.home-all-coupons{display:flex;align-items:center;gap:5px;color:#008653;font-size:12px;font-weight:750;white-space:nowrap}.home-products-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 12px}.home-products-heading h2{font-size:28px}.home-products-heading .listing-filters select{border:1px solid var(--line);border-radius:9px;padding:9px;background:white}.home-reference .grid{gap:12px}.home-reference .grid article{box-shadow:0 2px 6px #123b3408;border-radius:14px}.home-reference .cardLink{padding:13px 15px}.home-reference .photo{height:clamp(135px,15vw,195px);margin-bottom:7px}.home-reference .seller{margin:6px 0 10px}.home-reference .discount{background:#fff0cb;color:#9b4a00}.home-reference .store-promo{margin-bottom:12px}.home-reference .store-heading-copy p{font-size:13px}.home-reference .store-section-heading{margin-top:26px}
 @media(max-width:850px){.home-coupon-strip{flex-wrap:wrap;gap:12px}.home-coupon-heading{border:0;padding:0}.home-coupon-info{flex-basis:45%}.home-products-heading{flex-wrap:wrap}.home-hero .copy{width:54%}.home-hero-art{width:48%}}
 @media(max-width:620px){.home-reference .home-hero{min-height:440px;align-items:flex-start}.home-hero .copy{width:100%;padding:22px 20px;z-index:3}.home-hero .copy h1{font-size:36px}.home-hero-art{top:54%;bottom:7%;width:85%;right:7%}.home-hero-tag{width:32px}.home-coupon-strip{padding:12px}.home-coupon-heading,.home-coupon-info{flex-basis:100%}.home-reference .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-reference .cardLink{padding:10px}.home-reference .photo{height:130px}.home-products-heading h2{font-size:23px}}
+
+/* Product detail content, using existing CostBD theme tokens. */
+.pd-panel,.pd-alert,.pd-history{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:20px 0;min-width:0}.pd-panel h2{font-size:19px;margin-bottom:16px}.pd-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.pd-facts>div,.pd-specs>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.pd-facts span,.pd-specs dt,.pd-stats small{color:var(--muted)}.pd-specs{margin:0}.pd-specs dd{margin:0}.pd-highlights{padding-left:22px;line-height:1.8}.pd-alert{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.pd-alert form{display:flex;gap:8px;flex-wrap:wrap}.pd-alert input{border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}.pd-alert a{color:var(--green)}.pd-alert p{width:100%;color:var(--muted)}.pd-history svg{width:100%;max-height:260px;display:block}.pd-dates,.pd-stats{display:flex;justify-content:space-between;gap:12px}.pd-stats{margin-top:18px;background:var(--pale);padding:14px;border-radius:10px}.pd-stats strong,.pd-alternatives span{display:block}.pd-description{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}.pd-bangla{background:var(--pale);padding:16px;margin-top:14px;border-radius:8px}.pd-faq details{padding:14px 0;border-bottom:1px solid var(--line)}.pd-faq summary{cursor:pointer;font-weight:700}.pd-faq details p{margin-top:10px}.pd-alternatives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pd-alternatives a{border:1px solid var(--line);padding:14px;border-radius:10px}.pd-alternatives span{color:var(--green);margin-top:8px}@media(max-width:650px){.pd-facts,.pd-alternatives{grid-template-columns:1fr}.pd-panel,.pd-alert,.pd-history{padding:14px}.pd-stats{flex-wrap:wrap}}

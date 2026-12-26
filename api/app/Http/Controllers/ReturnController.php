@@ -4,10 +4,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class ReturnController extends Controller {
  public function save(Request $r): array {
- $u=auth()->user();abort_unless($u && $u->active && (bool)$u->demo===(bool)config('catalog.demo'),401);
+ $u=auth()->user();abort_unless($u && $u->active,401);
  $v=$r->validate(['id'=>'required|integer','action'=>'required|in:request,accept,reject,approve,complete','reason'=>'required_if:action,request|nullable|string|max:2000','refund_minor'=>'required_if:action,approve|nullable|integer|min:1','refund_reference'=>'required_if:action,complete|nullable|string|max:255','restock'=>'nullable|boolean']);
  return DB::transaction(function()use($u,$v){
- $q=DB::table('orders')->where('id',$v['id'])->whereIn('store_id',DB::table('stores')->where('demo',config('catalog.demo'))->select('id'));
+ $q=DB::table('orders')->where('id',$v['id'])->whereIn('store_id',DB::table('stores')->select('id'));
  if($u->role==='customer')$q->where('user_id',$u->id);elseif($u->role==='vendor')$q->where('store_id',$u->store_id)->where('purchase_type','vendor');else abort_unless($u->role==='admin',403);
  $o=$q->lockForUpdate()->firstOrFail();$a=$v['action'];$ret=DB::table('order_returns')->where('order_id',$o->id);$x=$ret->first();
  abort_unless($o->status==='delivered' && in_array($o->payment_status,['verified','collected']),422,'Only delivered paid orders are eligible.');

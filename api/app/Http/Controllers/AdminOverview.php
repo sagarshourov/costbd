@@ -6,23 +6,29 @@ use Illuminate\Support\Facades\DB;
 
 final class AdminOverview
 {
-    public function read(bool $demo): array
+    public const STATUS = "case
+        when o.enabled=0 then 'In review'
+        when s.active=0 then 'Store paused'
+        when p.published=0 then 'Hidden'
+        when p.publish_at>? then 'Scheduled'
+        when o.in_stock=0 or (o.purchase_type<>'external' and o.quantity<=0) then 'Out of stock'
+        when o.price_minor<=0 or (o.purchase_type='external' and (o.url is null or o.url not like 'https://%')) then 'Needs edit'
+        when o.purchase_type='external' and o.fresh_until<=? then 'Expired'
+        else 'Live' end";
+
+    public function read(): array
     {
-        $products = DB::table('products')->where('demo', $demo)->whereNull('merged_into_id');
-        $stores = DB::table('stores')->where('demo', $demo);
+        $products = DB::table('products')->whereNull('merged_into_id');
+        $stores = DB::table('stores');
         $offers = DB::table('offers as o')
             ->join('stores as s', 's.id', '=', 'o.store_id')
             ->join('variants as v', 'v.id', '=', 'o.variant_id')
             ->join('products as p', 'p.id', '=', 'v.product_id')
-            ->where('s.demo', $demo)->where('p.demo', $demo)
             ->whereNull('p.merged_into_id')->whereNull('v.merged_into_id');
 
         // One aggregate row for the catalog, even when it contains millions of prices.
         $now = now();
-        $live = "o.enabled=1 and o.in_stock=1 and s.active=1 and p.published=1
-                 and (p.publish_at is null or p.publish_at<=?)
-                 and ((o.purchase_type='external' and o.fresh_until>?)
-                      or (o.purchase_type in ('direct','vendor') and o.quantity>0))";
+        $live = "(".self::STATUS.")='Live'";
         $totals = (clone $offers)->selectRaw(
             "count(case when $live then 1 end) as live_count,
              count(case when o.enabled=0 then 1 end) as pending_count", [$now,$now]
@@ -30,7 +36,7 @@ final class AdminOverview
         $counts = [
             'products' => $products->count(),
             'stores' => (clone $stores)->where('active',true)->count(),
-            'users' => DB::table('users')->where('demo',$demo)->count(),
+            'users' => DB::table('users')->count(),
             'live' => (int)$totals->live_count,
             'pending' => (int)$totals->pending_count,
         ];
@@ -47,6 +53,7 @@ final class AdminOverview
         $recent = $offers->whereIn('o.id',$ids)->orderByDesc('o.observed_at')->orderByDesc('o.id')
             ->select('o.id','o.store_id','o.price_minor','o.in_stock','o.enabled','o.observed_at',
                 's.name as store','s.active','p.id as product_id','p.name','p.image','p.slug','p.published','v.label')
+            ->selectRaw(self::STATUS.' as offer_status',[$now,$now])
             ->selectRaw('case when o.fresh_until>? then 1 else 0 end as fresh',[$now])->limit(6)->get();
         return [
             'revision'=>'compact-admin-1', 'counts'=>$counts, 'stores'=>$preview, 'offers'=>$recent,

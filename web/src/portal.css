@@ -929,3 +929,9 @@
 .portal .pagebar select{width:auto;height:34px}
 .portal .pagebar nav{position:static;background:none;margin:0;padding:0;width:auto}
 .portal .pagebar .light{padding:7px 9px}
+.tree-setup{margin:16px 0;padding:22px;background:#eff9f3;border:1px solid #cdebdc;border-radius:16px}.tree-setup p{font-size:14px}
+
+.portal .google-access{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:white;color:#202124;border:1px solid #b9c4c0;border-radius:10px;min-height:46px;font-weight:650;margin-top:20px;cursor:pointer}
+.portal .google-access:hover{background:#f6faf8;border-color:#008450}
+.google-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:#63716c;font-size:13px}
+.google-divider:before,.google-divider:after{content:"";height:1px;background:#dce5e1;flex:1}

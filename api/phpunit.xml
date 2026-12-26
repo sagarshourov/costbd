@@ -15,7 +15,6 @@
         </include>
     </source>
     <php>
-        <env name="COSTBD_DEMO" value="true" force="true"/>
         <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" force="true"/>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
@@ -31,7 +30,6 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
-        <server name="COSTBD_DEMO" value="true" force="true"/>
         <server name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" force="true"/>
         <server name="APP_ENV" value="testing" force="true"/>
         <server name="CACHE_STORE" value="array" force="true"/>

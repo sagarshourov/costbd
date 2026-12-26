@@ -3,7 +3,8 @@ import { Store, Upload, Trash2 } from 'lucide-react'
 import { useLanguage } from './Language'
 import './store-logo.css'
 
-export default function StoreLogo({ logo, admin = false }) {
+export default function StoreLogo({ logo, admin = false, brand = false }) {
+  const title = brand ? 'Brand logo' : 'Store logo'
   const { tr } = useLanguage()
   const input = useRef(null)
   const [preview, setPreview] = useState('')
@@ -11,7 +12,7 @@ export default function StoreLogo({ logo, admin = false }) {
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   const [failed, broken] = useState(false)
-  const source = preview || (!remove && logo)
+  const source = preview || (!remove && (url.startsWith('https://') ? url : logo))
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview)
@@ -42,13 +43,13 @@ export default function StoreLogo({ logo, admin = false }) {
   }
   return (
     <div className="store-brand">
-      <strong>{tr('Store logo')}</strong>
+      <strong>{tr(title)}</strong>
       <div className="store-upload">
         <span className="store-preview">
           {source && !failed ? (
             <img
               src={source}
-              alt={tr('Store logo')}
+              alt={tr(title)}
               referrerPolicy="no-referrer"
               onError={() => broken(true)}
             />
@@ -100,7 +101,7 @@ export default function StoreLogo({ logo, admin = false }) {
           <input
             type="url"
             name={url ? 'logo' : undefined}
-            aria-label={tr('Store logo URL')}
+            aria-label={tr(brand ? 'Brand logo URL' : 'Store logo URL')}
             value={url}
             maxLength={2000}
             pattern="https://.+"

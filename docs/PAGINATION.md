@@ -13,9 +13,8 @@ Matching uses MySQL 8 window functions. Duplicate groups are computed across the
 Run from api with Composer dev dependencies and SQLite enabled.
 
     php -d memory_limit=256M vendor/bin/phpunit --filter PagingTest
-    COSTBD_TEST_LARGE=1 php -d memory_limit=256M vendor/bin/phpunit --filter PagingTest
 
-The large test seeds an isolated SQLite test database. The production MySQL environment needs a separate smoke test. From web run npm ci, npm run build and npm test.
+From web run npm ci, npm run build and npm test.
 
 ## Compact admin update
 

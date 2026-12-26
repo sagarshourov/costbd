@@ -5,15 +5,16 @@ use Illuminate\Support\Facades\DB;
 
 trait AdminPages
 {
-    private function adminPage(bool $demo, ?string $fixedTab = null): array
+    private function adminPage(?string $fixedTab = null): array
     {
         $params=request()->validate([
-            'tab'=>'sometimes|in:overview,products,stores,brands,categories,users,vendors,events,matches,requests,editor',
+            'tab'=>'sometimes|in:overview,products,offers,stores,brands,categories,users,vendors,events,matches,requests,editor',
+            'status'=>'sometimes|in:All,In review,Live,Out of stock,Expired,Hidden,Store paused,Scheduled,Needs edit',
             'page'=>'sometimes|integer|min:1|max:1000000','per_page'=>'sometimes|integer|in:10,25,50,100',
             'q'=>'nullable|string|max:120','id'=>'nullable|integer|min:1',
         ]);
         $tab=$fixedTab??$params['tab']??'overview';
-        if($tab==='overview') return (new AdminOverview())->read($demo);
+        if($tab==='overview') return (new AdminOverview())->read();
         $size=(int)($params['per_page']??25);
         $term=trim($params['q']??'');
         $paginate=function($query,array $fields) use($params,$term,$size){
@@ -25,20 +26,38 @@ trait AdminPages
             $page=min($pages,(int)($params['page']??1));
             return [compact('page','pages','total','size'),$query->forPage($page,$size)->get()];
         };
-        $products=DB::table('products')->where('demo',$demo)->whereNull('merged_into_id');
-        $stores=DB::table('stores')->where('demo',$demo);
-        $users=DB::table('users')->where('demo',$demo);
+        $products=DB::table('products')->whereNull('merged_into_id');
+        $stores=DB::table('stores');
+        $users=DB::table('users');
         $variants=DB::table('variants as v')->join('products as p','p.id','=','v.product_id')
-            ->where('p.demo',$demo)->whereNull('p.merged_into_id')->whereNull('v.merged_into_id');
-        $offers=(clone $variants)->join('offers as o','o.variant_id','=','v.id')->join('stores as s','s.id','=','o.store_id')->where('s.demo',$demo);
+            ->whereNull('p.merged_into_id')->whereNull('v.merged_into_id');
+        $offers=(clone $variants)->join('offers as o','o.variant_id','=','v.id')->join('stores as s','s.id','=','o.store_id');
         $prices=(clone $offers)->select('o.id','o.store_id','o.variant_id','o.in_stock','o.price_minor','o.original_minor','o.delivery_minor','o.enabled','o.url','o.affiliate','o.approved_affiliate_host','o.purchase_type','o.quantity','o.observed_at','s.name as store','s.active','v.label','v.sku','p.name','p.slug','p.published','p.image','p.id as product_id')
             ->selectRaw('case when o.fresh_until > ? then 1 else 0 end as fresh',[now()]);
         $data=array_fill_keys(['products','variants','offers','stores','users','brands','categories','vendors','events','match_requests'],[]);
+        if($tab==='offers'){
+            $now=now();
+            $prices->addSelect('s.host as store_host')->selectRaw(AdminOverview::STATUS.' as offer_status',[$now,$now]);
+            if(($params['status']??'All')!=='All'){
+                $prices->whereRaw('('.AdminOverview::STATUS.')=?',[$now,$now,$params['status']]);
+            }
+            if(preg_match('/^#([0-9]+)$/D',$term,$match)){
+                $prices->where('o.id',(int)$match[1]);
+                $term='';
+                $total=(clone $prices)->count();
+                $data['meta']=['page'=>1,'pages'=>1,'size'=>$size,'total'=>$total];
+                $data['offers']=$prices->get();
+            }else{
+                [$data['meta'],$data['offers']]=$paginate($prices->orderByDesc('o.observed_at')->orderByDesc('o.id'),
+                    ['p.name','p.brand','v.sku','v.label','s.name']);
+            }
+            return $data;
+        }
         if($tab==='editor'){
             $id=$params['id']??0;
             $data['stores']=$stores->orderBy('name')->get(['id','name','active','logo','host']);
-            $data['categories']=DB::table('categories')->orderBy('name')->get();
-            $data['brands']=DB::table('brands')->where('demo',$demo)->orderBy('name')->get(['id','name','active']);
+            $data['categories']=\App\Catalog\Categories::all();
+            $data['brands']=DB::table('brands')->orderBy('name')->get(['id','name','active']);
             if($id){
                 $data['record']=$products->where('id',$id)->firstOrFail();
                 $data['variants']=$variants->where('p.id',$id)->get(['v.id','v.label','v.sku','p.slug']);
@@ -47,7 +66,7 @@ trait AdminPages
             return $data;
         }
         if($tab==='matches'||$tab==='requests'){
-            $requests=DB::table('product_match_requests')->where('demo',$demo);
+            $requests=DB::table('product_match_requests');
             $data['pendingRequests']=(clone $requests)->where('status','pending')->count();
             if($tab==='requests'){
                 [$data['meta'],$data['match_requests']]=$paginate($requests->orderByDesc('id'),['name','brand','label','status']);
@@ -79,12 +98,13 @@ trait AdminPages
         }
         [$query,$fields]=match($tab){
             'products'=>[$products->select('id','name','slug','brand','image','published')->orderByDesc('id'),['name','brand','slug','description']],
-            'categories'=>[DB::table('categories')->orderBy('name')->orderBy('id'),['name','slug']],
-            'brands'=>[DB::table('brands')->where('demo',$demo)->orderBy('name')->orderBy('id'),['name','slug']],
+            'categories'=>[DB::table('categories as c')->leftJoin('categories as parent','c.parent_id','=','parent.id')
+                ->select('c.*','parent.name as parent_name')->selectRaw('case when c.parent_id is null then 1 when parent.parent_id is null then 2 else 3 end as depth')->orderBy('c.sort_order')->orderBy('c.id'),['c.name','c.slug','parent.name']],
+            'brands'=>[DB::table('brands')->orderBy('name')->orderBy('id'),['name','slug']],
             'stores'=>[$stores->select('id','name','active','host','slug','logo')->orderBy('active')->orderBy('name')->orderBy('id'),['name','host','slug']],
             'users'=>[$users->select('id','name','email','role','active','store_id')->orderByDesc('id'),['name','email','role']],
             'vendors'=>[$users->where('role','vendor')->select('id','name','email','active','store_id','phone','business_address')->orderByDesc('id'),['name','email','phone']],
-            'events'=>[DB::table('panel_events as e')->join('users as u','u.id','=','e.user_id')->where('u.demo',$demo)->select('e.id','e.action','e.record_id','e.created_at','u.name')->orderByDesc('e.id'),['u.name','e.action','e.created_at']],
+            'events'=>[DB::table('panel_events as e')->join('users as u','u.id','=','e.user_id')->select('e.id','e.action','e.record_id','e.created_at','u.name')->orderByDesc('e.id'),['u.name','e.action','e.created_at']],
         };
         [$data['meta'],$rows]=$paginate($query,$fields);
         $data[$tab]=$rows;

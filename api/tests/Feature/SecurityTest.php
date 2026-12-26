@@ -15,7 +15,7 @@ class SecurityTest extends TestCase
 
     private function member(string $role = 'admin'): User
     {
-        return User::factory()->create(['demo'=>true,'role'=>$role,'password'=>self::PASS]);
+        return User::factory()->create(['otp_secret'=>$role==='admin'?encrypt(self::KEY):null,'role'=>$role,'password'=>self::PASS]);
     }
 
     private function code(): string
@@ -49,20 +49,84 @@ class SecurityTest extends TestCase
     public function test_login_requires_fresh_code_and_recovery_is_consumed(): void
     {
         $u=$this->member();
-        $u->otp_secret=encrypt(self::KEY);
         $u->recovery_hash=hash('sha256','only-once');
         $u->save();
         $credentials=['email'=>$u->email,'role'=>'admin','password'=>self::PASS];
-        $this->postJson('/panel-api/login',$credentials)->assertUnprocessable();
+        $this->postJson('/panel-api/login',$credentials)->assertOk()
+            ->assertJsonPath('verification_required',true)->assertJsonPath('user',null)
+            ->assertJsonMissingPath('saved')->assertJsonStructure(['csrf']);
         $this->assertGuest();
-        $body=$credentials+['code'=>$this->code()];
-        $this->postJson('/panel-api/login',$body)->assertOk();
+        $this->getJson('/panel-api/admin-summary')->assertUnauthorized();
+        $this->getJson('/panel-api/session')->assertJsonPath('user',null);
+        $this->postJson('/panel-api/login-verify',['code'=>'invalid'])->assertUnprocessable();
+        $this->assertGuest();
+        $body=['code'=>$this->code()];
+        $this->postJson('/panel-api/login-verify',$body)->assertOk()->assertJsonPath('user.id',$u->id)
+            ->assertSessionMissing('pending_login');
         $this->postJson('/panel-api/logout')->assertOk();
-        $this->postJson('/panel-api/login',$body)->assertUnprocessable();
-        $this->postJson('/panel-api/login',$credentials+['code'=>'only-once'])->assertOk();
+        $this->postJson('/panel-api/login',$credentials)->assertJsonPath('verification_required',true);
+        $this->postJson('/panel-api/login-verify',$body)->assertUnprocessable();
+        $this->postJson('/panel-api/login-verify',['code'=>'only-once'])->assertOk()->assertJsonPath('user.id',$u->id);
         self::assertNull($u->refresh()->recovery_hash);
         $this->postJson('/panel-api/security',['action'=>'disable','current_password'=>self::PASS])->assertOk()->assertJsonPath('mfa',false);
         $this->assertDatabaseHas('panel_events',['action'=>'Recovery code used']);
+    }
+
+    public function test_customer_and_vendor_only_see_a_challenge_if_enabled(): void
+    {
+        foreach (['customer','vendor'] as $role) {
+            $u=$this->member($role);
+            $credentials=['email'=>$u->email,'role'=>$role,'password'=>self::PASS];
+            $this->postJson('/panel-api/login',$credentials)->assertOk()
+                ->assertJsonMissingPath('verification_required')->assertJsonPath('user.id',$u->id);
+            $this->postJson('/panel-api/logout')->assertOk();
+            $u->otp_secret=encrypt(self::KEY);
+            $u->save();
+            $this->postJson('/panel-api/login',['password'=>'bad']+$credentials)
+                ->assertUnprocessable()->assertJsonMissingPath('verification_required')->assertSessionMissing('pending_login');
+            $this->postJson('/panel-api/login',$credentials+['code'=>$this->code()])
+                ->assertOk()->assertJsonPath('verification_required',true)->assertJsonPath('user',null);
+            $this->assertGuest();
+            $this->postJson('/panel-api/login-verify',['code'=>$this->code()])->assertOk()->assertJsonPath('user.id',$u->id);
+            $this->postJson('/panel-api/logout')->assertOk();
+        }
+    }
+
+    public function test_verification_requires_a_live_password_step_and_an_unchanged_account(): void
+    {
+        $u=$this->member();
+        $credentials=['email'=>$u->email,'role'=>'admin','password'=>self::PASS];
+        $verify=fn()=>$this->postJson('/panel-api/login-verify',['code'=>$this->code()])->assertStatus(409)->assertSessionMissing('pending_login');
+        $login=fn()=>$this->postJson('/panel-api/login',$credentials)->assertJsonPath('verification_required',true);
+        $verify();
+        $login();
+        $this->postJson('/panel-api/logout')->assertOk();
+        $verify();
+        $login();
+        $this->travel(6)->minutes();
+        $verify();
+        $this->travelBack();
+        $login();
+        $u->increment('session_version');
+        $verify();
+        $login();
+        $u->active=false;
+        $u->save();
+        $verify();
+        $this->assertGuest();
+    }
+
+    public function test_login_verification_attempts_are_limited_per_account(): void
+    {
+        $u=$this->member();
+        $credentials=['email'=>$u->email,'role'=>'admin','password'=>self::PASS];
+        $this->postJson('/panel-api/login',$credentials)->assertOk();
+        for ($i=0;$i<5;$i++) {
+            $this->postJson('/panel-api/login-verify',['code'=>'invalid'])->assertUnprocessable();
+        }
+        $this->postJson('/panel-api/login',$credentials)->assertOk();
+        $this->postJson('/panel-api/login-verify',['code'=>$this->code()])->assertStatus(429);
+        $this->assertGuest();
     }
 
     public function test_panel_permissions_and_audit(): void

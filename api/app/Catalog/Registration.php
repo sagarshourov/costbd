@@ -12,9 +12,6 @@ final class Registration
     /** Register manually reviewed mappings. Prices flow through the collector. */
     public function register(array $rows): int
     {
-        if (config('catalog.demo')) {
-            throw new RuntimeException('Use a dedicated non-demo database.');
-        }
         if (! array_is_list($rows) || ! count($rows) || count($rows) > 500) {
             throw new RuntimeException('Supply 1–500 mappings.');
         }
@@ -39,8 +36,8 @@ final class Registration
                 }
                 $category = $this->entity('categories', $r['category'], ['image' => $r['image']], ['name']);
                 $product = $this->entity('products', $r['product'], ['category_id' => $category, 'brand' => $r['brand'], 'image' => $r['image'],
-                    'description' => $r['description'], 'published' => true, 'demo' => false, 'created_at' => now(), 'updated_at' => now()], ['name', 'category_id', 'brand', 'demo']);
-                $store = $this->entity('stores', $r['store'], ['host' => $r['host'], 'active' => true, 'demo' => false], ['name', 'host', 'demo']);
+                    'description' => $r['description'], 'published' => true, 'created_at' => now(), 'updated_at' => now()], ['name', 'category_id', 'brand']);
+                $store = $this->entity('stores', $r['store'], ['host' => $r['host'], 'active' => true], ['name', 'host']);
                 $v = DB::table('variants')->where('sku', $r['sku'])->first();
                 if ($v && ($v->sku !== $r['sku'] || $v->product_id !== $product || $v->label !== $r['label'])) {
                     throw new RuntimeException('SKU conflicts with an existing mapping.');

@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('home',[CatalogController::class,'home']);
     Route::get('stores/{slug}/page', [CatalogController::class,'storePage']);
+    Route::get('brands', [CatalogController::class,'brands']);
+    Route::get('brands/{slug}', [CatalogController::class,'brand']);
     Route::get('menu', [CatalogController::class, 'menu']);
     Route::get('products', [CatalogController::class, 'index']);
     Route::get('products/{slug}', [CatalogController::class, 'show']);
@@ -18,3 +20,5 @@ Route::get('v1/coupons',[\App\Http\Controllers\PromotionController::class,'publi
 
 Route::get('v1/publisher-go/{code}', [CatalogController::class,'publisherVisit'])->whereUuid('code')->middleware('throttle:120,1');
 Route::post('v1/affiliate/callback/{store}', [\App\Http\Controllers\AffiliateController::class,'callback'])->middleware('throttle:120,1');
+
+Route::post('v1/newsletter', [CatalogController::class, 'subscribe'])->middleware('throttle:5,1');

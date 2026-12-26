@@ -15,7 +15,7 @@ final class PriceWriter
             $offer = DB::table('offers')->where('store_id', $store->id)->where('external_key', $data['external_key'])->lockForUpdate()->first();
             abort_unless($offer && $offer->external_key === $data['external_key'], 404);
             $sku = DB::table('variants')->where('id', $offer->variant_id)->value('sku');
-            abort_unless($sku === $data['sku'], 409, 'Variant mismatch');
+            abort_unless($sku === CsvIdentity::publicSku($data['sku']), 409, 'Variant mismatch');
             $point = ['offer_id' => $offer->id, 'price_minor' => (int) $data['price_minor'], 'delivery_minor' => $data['delivery_minor'] === null ? null : (int) $data['delivery_minor'],
                 'observed_at' => $at->toDateTimeString(), 'in_stock' => (int) $data['in_stock']];
             $prior = DB::table('price_observations')->where('offer_id', $offer->id)->where('observed_at', $point['observed_at'])->first();

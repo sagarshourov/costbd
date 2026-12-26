@@ -1,6 +1,33 @@
 import { useLanguage } from './Language'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { authenticatorUri } from './totp'
+import './security.css'
 import { portal } from './portal-api'
+
+function PairAuthenticator({ email, secret }) {
+  const { tr } = useLanguage()
+  return (
+    <div className="totp-pair">
+      <QRCodeSVG className="totp-qr" value={authenticatorUri(email, secret)}
+        size={244} level="M" marginSize={4} bgColor="#ffffff" fgColor="#000000"
+        title={tr('CostBD authenticator setup QR code')} />
+      <div className="totp-guide">
+        <h3>{tr('Scan with your phone')}</h3>
+        <ol>
+          <li>{tr('Open your authenticator app.')}</li>
+          <li>{tr('Tap +, choose Scan a QR code and scan this image.')}</li>
+          <li>{tr('Enter the six-digit CostBD code below.')}</li>
+        </ol>
+        <details>
+          <summary>{tr('Can’t scan? Use the setup key')}</summary>
+          <p>{tr('In your app, add CostBD using this private setup key. Select time-based codes.')}</p>
+          <code dir="ltr">{secret}</code>
+        </details>
+      </div>
+    </div>
+  )
+}
 
 export default function Security({ session, setSession, onComplete }) {
   const { tr } = useLanguage()
@@ -9,6 +36,15 @@ export default function Security({ session, setSession, onComplete }) {
   const [backup, setBackup] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  useEffect(() => {
+    if (!key) return
+    const timer = window.setTimeout(() => {
+      setKey('')
+      setMessage('Setup expired. Start again for a new QR code.')
+    }, 10 * 60 * 1000)
+    return () => window.clearTimeout(timer)
+  }, [key])
+
   async function submit(event) {
     event.preventDefault()
     const form = event.currentTarget
@@ -19,21 +55,23 @@ export default function Security({ session, setSession, onComplete }) {
       const result = await portal('security', { ...Object.fromEntries(new FormData(form)), action }, session.csrf)
       if (result.key) {
         setKey(result.key)
-        setMessage(tr('Setup expires in 10 minutes.'))
+        setMessage('Setup expires in 10 minutes.')
       } else {
         const { recovery, ...updated } = result
         setSession?.(updated)
         setBackup(recovery || '')
         setKey('')
         form.reset()
-        setMessage(tr('Security settings updated. Other sessions will need to sign in again.'))
+        setMessage('Security settings updated. Other sessions will need to sign in again.')
       }
     } catch (e) {
+      if (e.message === 'Restart setup.') setKey('')
       setMessage(e.message)
     } finally {
       setBusy(false)
     }
   }
+  if(session.google_only) return <section className="block module">Set your first password in Profile to enable two-factor authentication.</section>
   return (
     <section className="block module">
       <h2>{tr('Two-factor authentication')}</h2>
@@ -65,12 +103,7 @@ export default function Security({ session, setSession, onComplete }) {
       ) : (
         <form className="commerce-form" onSubmit={submit}>
           {!session.mfa && !key && <p>{tr('Use a time-based authenticator app to add a second sign-in step.')}</p>}
-          {key && (
-            <div>
-              <p>{tr('In your app, add CostBD using this private setup key. Select time-based codes.')}</p>
-              <code style={{ overflowWrap: 'anywhere' }}>{key}</code>
-            </div>
-          )}
+          {key && <PairAuthenticator email={session.user.email} secret={key} />}
           {session.mfa && !session.has_recovery && (
             <p>
               {tr(
@@ -88,7 +121,10 @@ export default function Security({ session, setSession, onComplete }) {
               <input
                 name="code"
                 autoComplete="one-time-code"
-                maxLength={32}
+                className={key ? 'totp-code' : undefined}
+                inputMode={key ? 'numeric' : 'text'}
+                pattern={key ? '[0-9]{6}' : undefined}
+                maxLength={key ? 6 : 32}
                 required={!!key || session.has_recovery}
               />
             </label>
@@ -110,6 +146,7 @@ export default function Security({ session, setSession, onComplete }) {
           {key && (
             <button
               type="button"
+              disabled={busy}
               onClick={() => {
                 setKey('')
                 setMessage('')

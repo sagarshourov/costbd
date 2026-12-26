@@ -7,7 +7,7 @@ $app=require "bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if(!class_exists(App\Http\Controllers\AdminOverview::class)){fwrite(STDERR,"Old API container detected.\n");exit(1);}
 $start=microtime(true);
-$result=(new App\Http\Controllers\AdminOverview())->read((bool)config("catalog.demo"));
+$result=(new App\Http\Controllers\AdminOverview())->read();
 if($result["revision"]!=="compact-admin-1" || count($result["offers"])>6 || count($result["variants"])!==0) exit(1);
 printf("API compact-admin-1 OK | %d products | %d recent prices | %.1f MiB peak | %.2f seconds\n",$result["counts"]["products"],count($result["offers"]),memory_get_peak_usage(true)/1048576,microtime(true)-$start);
 '

@@ -18,14 +18,38 @@ class CatalogController extends Controller
         return (array)$this->catalog->stores()->where('s.slug',$slug)->firstOrFail(['name','slug','logo','page_description','banner_title','banner_text','cover_image','banner_image','show_banner','show_benefits','show_coupons']);
     }
 
+    public function subscribe(Request $request): array
+    {
+        $v=$request->validate(['email'=>'required|email|max:254']);
+        DB::table('newsletter_subscribers')->insertOrIgnore(['email'=>strtolower(trim($v['email'])),'subscribed_at'=>now()]);
+        return ['ok'=>true];
+    }
+
+    public function brands()
+    {
+        // Each model counts once even with several variants and store offers.
+        $counts = $this->catalog->offers()->whereNull('v.merged_into_id')
+            ->selectRaw('p.brand, count(distinct p.id) as product_count')->groupBy('p.brand');
+        return DB::table('brands as b')->where('b.active',true)
+            ->leftJoinSub($counts, 'live', 'live.brand', '=', 'b.name')
+            ->select('b.name','b.slug','b.logo')
+            ->selectRaw('coalesce(live.product_count,0) as product_count')
+            ->orderBy('b.name')->get();
+    }
+
+    public function brand(string $slug): array
+    {
+        return (array) DB::table('brands')->where('slug',$slug)->where('active',true)
+            ->firstOrFail(['name','slug','logo']);
+    }
+
     public function menu(): array
     {
-        $categories = DB::table('categories')->whereIn('id', $this->catalog->products()->select('p.category_id'))
-            ->orderBy('id')->get(['slug', 'name', 'image']);
+        $categories = \App\Catalog\Categories::all();
         $stores = $this->catalog->stores()->orderBy('id')->get(['name', 'slug', 'logo']);
 
         $brands=$this->catalog->products()->distinct()->orderBy('p.brand')->pluck('p.brand');
-        return ['brands'=>$brands,'categories' => $categories, 'stores' => $stores, 'demo' => config('catalog.demo')];
+        return [...(($social=FooterSettings::read()) ? ['social'=>$social] : []),'brands'=>$brands,'categories' => $categories, 'stores' => $stores];
     }
 
     public function index(Request $request): array
@@ -60,26 +84,27 @@ class CatalogController extends Controller
 
     public function publisherVisit(string $code)
     {
-        $link = DB::table("publisher_links as l")->join("affiliate_publishers as p", "p.id", "=", "l.publisher_id")->join("users as u", "u.id", "=", "p.user_id")->where("l.code", $code)->where("p.demo", config("catalog.demo"))->where("p.state", "approved")->where("u.active", true)->first(["l.id", "l.offer_id"]);
+        $link = DB::table("publisher_links as l")->join("affiliate_publishers as p", "p.id", "=", "l.publisher_id")->join("users as u", "u.id", "=", "p.user_id")->where("l.code", $code)->where("p.state", "approved")->where("u.active", true)->first(["l.id", "l.offer_id"]);
         abort_unless($link, 404);
         return $this->visit($link->offer_id, $link->id);
     }
 
     public function visit(int $id, ?int $publisherLink = null)
     {
-        $o = $this->catalog->offers()->where('o.id', $id)->where('o.purchase_type','external')->first(['o.url', 's.host', 's.demo', 'o.affiliate', 'o.approved_affiliate_host']);
+        abort_unless($id>0,404);
+        $o = $this->catalog->offers()->where('o.id', $id)->where('o.purchase_type','external')->first(['o.url', 's.host', 'o.affiliate', 'o.approved_affiliate_host']);
         abort_if(! $o || ! $o->url || ($publisherLink && !$o->affiliate), 404);
-        // Fictional demo destinations must never be opened. Explicit real URLs are allowed.
-        if ($o->demo) {
-            $host = OfferDestination::host($o->url);
-            abort_if(preg_match('/\.(example|test|invalid|localhost)$/i', $host) || in_array($host, ['example.com', 'example.org', 'example.net']), 404);
-        }
         OfferDestination::verify($o->url, $o->host, (bool) $o->affiliate, $o->approved_affiliate_host);
         $token=Str::uuid()->toString();
-        DB::table('outbound_clicks')->insert(['offer_id' => $id, 'publisher_link_id' => $publisherLink, 'event_id' => $token, 'occurred_at' => now()]);
+        if (!request()->isMethod('HEAD')) DB::table('outbound_clicks')->insert(['offer_id' => $id, 'publisher_link_id' => $publisherLink, 'event_id' => $token, 'occurred_at' => now()]);
 
         $url=$o->url;
         if ($o->affiliate && str_contains($url,'COSTBD_CLICK_TOKEN')) $url=str_replace('COSTBD_CLICK_TOKEN',$token,$url);
-        return redirect()->away($url, 302, ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex']);
+        // Give the browser the target only in Location, without a redirect HTML page.
+        return response('', 302, [
+            'Location' => $url,
+            'Cache-Control' => 'private, no-store',
+            'X-Robots-Tag' => 'noindex, nofollow',
+        ]);
     }
 }

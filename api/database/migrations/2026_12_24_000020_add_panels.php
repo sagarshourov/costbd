@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $t) {
             $t->string('role', 24)->default('customer')->change();
             $t->foreignId('store_id')->nullable()->constrained();
-            $t->boolean('demo')->default(false);
             $t->boolean('active')->default(true);
         });
         Schema::create('watchlist', function (Blueprint $t) {
@@ -37,7 +36,7 @@ return new class extends Migration
         Schema::dropIfExists('watchlist');
         Schema::table('users', function (Blueprint $t) {
             $t->dropConstrainedForeignId('store_id');
-            $t->dropColumn(['active', 'demo']);
+            $t->dropColumn(['active']);
         });
         DB::table('users')->where('role', 'vendor')->update(['role' => 'customer']);
         Schema::table('users', fn (Blueprint $t) => $t->enum('role', ['customer', 'editor', 'admin'])->default('customer')->change());

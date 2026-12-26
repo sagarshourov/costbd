@@ -1,0 +1,28 @@
+.csv-center { max-width:100%; font-size:14px; line-height:1.55; }
+.csv-center .csv-controls, .csv-center .csv-pair { display:grid; grid-template-columns: minmax(0, 2fr) minmax(0,3fr); align-items:center; gap:12px; }
+.csv-center label { display:grid; gap:5px; font-size:13px; font-weight:700; min-width:0; }
+.csv-center .csv-controls select, .csv-center .csv-controls input { min-height:44px; background:white; }
+.csv-center .csv-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.csv-center .csv-map { padding:16px; min-width:0; margin:4px 0; border:1px solid #d7e7df; border-radius:10px; }
+.csv-center legend { padding:0 8px; font-weight:800; font-size:16px; }
+.csv-center .csv-toggle { width:100%; display:flex; justify-content:space-between; border:0; padding:12px; border-radius:7px; background:#eff8f4; color:#084c3b; }
+.csv-center .csv-toggle span { font-size:13px; }
+.csv-center .csv-toggle .needs-review, .csv-center .csv-pair small { color:#874610; display:block; }
+.csv-group { margin-top:10px; }
+.csv-group-body { padding-top:8px; }
+.csv-list { max-height:410px; overflow:auto; margin-top:6px; }
+.csv-center .csv-pair { padding:8px 12px; border-top:1px solid #e6eee9; overflow-wrap:anywhere; font-weight:600; }
+.csv-center .csv-pair.pending, .csv-center .csv-warnings { background:#fff9ed; }
+.csv-center .csv-warnings { padding:14px; border-radius:8px; color:#75430e; }
+.csv-center .csv-pair select { font-size:13px; min-width:0; background:white; }
+.csv-center .csv-create summary { font-size:13px; color:#036a4a; cursor:pointer; padding:5px 0; }
+.csv-create label { margin-bottom:8px; }
+.csv-center .csv-preview { overflow:auto; border:1px solid #e2ebe7; border-radius:9px; }
+.portal .csv-center .csv-preview td, .portal .csv-center .csv-preview th { padding:9px 12px; white-space:normal; min-width:108px; overflow-wrap:anywhere; }
+.portal .csv-center .csv-preview td:first-child { min-width:200px; }
+.csv-center progress { width:100%; accent-color:#007951; }
+@media(max-width:740px) {
+  .csv-center .csv-controls, .csv-center .csv-pair { grid-template-columns:minmax(0,1fr); gap:6px; }
+  .csv-center .csv-map { padding:8px; }
+  .csv-center .csv-pair { padding:10px 6px; }
+}

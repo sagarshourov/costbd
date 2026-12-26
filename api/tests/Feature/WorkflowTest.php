@@ -16,7 +16,7 @@ class WorkflowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed();
+        $this->createCatalog();
         $this->buyer = $this->member('customer');
         $this->vendor = $this->member('vendor',1);
         $this->admin = $this->member('admin');
@@ -25,13 +25,13 @@ class WorkflowTest extends TestCase
             DB::table('offers')->where('id',$id)->update(['store_id'=>$id,'price_minor'=>10000,
                 'delivery_minor'=>500,'purchase_type'=>'vendor','quantity'=>1,'url'=>null,'affiliate'=>false]);
         }
-        $this->cart = ['recipient'=>'QA','phone'=>'01700000000','address'=>'Demo street',
+        $this->cart = ['recipient'=>'QA','phone'=>'01700000000','address'=>'QA street',
             'request_key'=>(string)Str::uuid(),'items'=>[['offer_id'=>1,'quantity'=>1]]];
     }
 
     private function member($role,$store=null): User
     {
-        return User::factory()->create(['role'=>$role,'store_id'=>$store,'demo'=>true]);
+        return User::factory()->create(['role'=>$role,'store_id'=>$store,'otp_secret'=>$role==='admin'?encrypt('TEST'):null]);
     }
 
     private function sendAs(User $u,string $path,array $body)
@@ -42,7 +42,7 @@ class WorkflowTest extends TestCase
     private function deliver(): int
     {
         $id=$this->sendAs($this->buyer,'checkout',$this->cart)->assertOk()->json('orders.0');
-        $courier=DB::table('couriers')->insertGetId(['demo'=>true,'name'=>'Demo Ship']);
+        $courier=DB::table('couriers')->insertGetId(['name'=>'QA Ship']);
         foreach (['confirmed','shipped','delivered'] as $status) {
             $this->sendAs($this->vendor,'order-status',compact('id','status')+
                 ['courier_id'=>$courier,'tracking_number'=>'Q123'])->assertOk();
@@ -121,7 +121,7 @@ class WorkflowTest extends TestCase
             $id=$this->sendAs($this->vendor,'finance/withdraw',$body)->assertOk()->json('id');
             $this->sendAs($this->vendor,'finance/withdraw',$body)->assertJsonPath('id',$id);
             $this->sendAs($this->admin,'finance/review',['id'=>$id,'action'=>'approve','note'=>'Checked'])->assertOk();
-            $paid=['id'=>$id,'action'=>'paid','payment_reference'=>'DEMO-PAYOUT','note'=>'Demo statement'];
+            $paid=['id'=>$id,'action'=>'paid','payment_reference'=>'QA-PAYOUT','note'=>'QA statement'];
             $this->sendAs($this->admin,'finance/review',$paid)->assertForbidden();
             $this->sendAs($second,'finance/review',$paid)->assertStatus($key==='a'?200:409);
         }
@@ -144,8 +144,7 @@ class WorkflowTest extends TestCase
 
     public function test_live_admin_must_enrol_before_dashboard_access(): void
     {
-        config(['catalog.demo'=>false]);
-        $this->admin->demo=false;
+        $this->admin->otp_secret=null;
         $this->admin->save();
         $this->actingAs($this->admin)->getJson('/panel-api/session')->assertJsonPath('requires_mfa',true);
         $this->getJson('/panel-api/dashboard')->assertForbidden();
@@ -213,7 +212,7 @@ class WorkflowTest extends TestCase
         unset($order['id']);
         for ($i=0; $i<26; $i++) {
             $order['request_key'] = (string) Str::uuid();
-            $order['recipient'] = 'Page demo';
+            $order['recipient'] = 'Page test';
             DB::table('orders')->insert($order);
         }
         $this->actingAs($this->admin)->getJson('/panel-api/orders?q=Page&page=2&per_page=25')

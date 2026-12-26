@@ -4,11 +4,11 @@ use App\Services\VendorFinance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class FinanceController extends Controller {
- private function user(){ $u=auth()->user();abort_unless($u && $u->active && (bool)$u->demo===(bool)config('catalog.demo'),401);abort_unless(in_array($u->role,['admin','vendor']),403);return $u; }
+ private function user(){ $u=auth()->user();abort_unless($u && $u->active,401);abort_unless(in_array($u->role,['admin','vendor']),403);return $u; }
  public function index(): array
  {
     $u=$this->user();
-    $stores=DB::table('stores')->where('demo',config('catalog.demo'));
+    $stores=DB::table('stores');
     if($u->role==='vendor') $stores->where('id',$u->store_id);
     $ids=(clone $stores)->select('id');
     $pages=[];
@@ -31,12 +31,12 @@ class FinanceController extends Controller {
         'held_minor'=>(int)($held[$s->id]??0),'pending_minor'=>(int)($pending[$s->id]??0)]);
     return compact('events','withdrawals','ledger','wallets','pages')+['basis_points'=>VendorFinance::rate()];
  }
- public function save(Request $r): array {$u=$this->user();abort_unless($u->role==='admin',403);$v=$r->validate(['basis_points'=>'required|integer|min:0|max:10000']);DB::table('commission_settings')->upsert([['demo'=>config('catalog.demo'),'basis_points'=>$v['basis_points'],'created_at'=>now(),'updated_at'=>now()]],['demo'],['basis_points','updated_at']);return ['ok'=>true];}
+ public function save(Request $r): array {$u=$this->user();abort_unless($u->role==='admin',403);$v=$r->validate(['basis_points'=>'required|integer|min:0|max:10000']);DB::table('commission_settings')->upsert([['id'=>1,'basis_points'=>$v['basis_points'],'created_at'=>now(),'updated_at'=>now()]],['id'],['basis_points','updated_at']);return ['ok'=>true];}
  public function withdraw(Request $r): array {
  $u=$this->user();abort_unless($u->role==='vendor',403);
  $v=$r->validate(['amount_minor'=>'required|integer|min:1|max:100000000000','request_key'=>'required|string|max:64']);
  return DB::transaction(function()use($u,$v){
- $store=DB::table('stores')->where('demo',config('catalog.demo'))->where('id',$u->store_id)->lockForUpdate()->firstOrFail();
+ $store=DB::table('stores')->where('id',$u->store_id)->lockForUpdate()->firstOrFail();
  $q=DB::table('vendor_withdrawals')->where('store_id',$store->id);
  $existing=(clone $q)->where('request_key',$v['request_key'])->first();
  if($existing){abort_unless((int)$existing->amount_minor===(int)$v['amount_minor'],409,'Request key already used.');return ['id'=>$existing->id];}
@@ -50,7 +50,7 @@ class FinanceController extends Controller {
  $v=$r->validate(['id'=>'required|integer','action'=>'required|in:approve,reject,paid','note'=>'required|string|max:500','payment_reference'=>'required_if:action,paid|nullable|string|max:120']);
  $candidate=DB::table('vendor_withdrawals')->where('id',$v['id'])->firstOrFail();
  return DB::transaction(function()use($u,$v,$candidate){
- $store=DB::table('stores')->where('id',$candidate->store_id)->where('demo',config('catalog.demo'))->lockForUpdate()->firstOrFail();
+ $store=DB::table('stores')->where('id',$candidate->store_id)->lockForUpdate()->firstOrFail();
  $w=DB::table('vendor_withdrawals')->where('id',$v['id'])->lockForUpdate()->firstOrFail();
  $next=['approve'=>'approved','reject'=>'rejected','paid'=>'paid'][$v['action']];
  if($w->status===$next){abort_if($next==='paid' && $w->payment_reference!==$v['payment_reference'],409);return ['ok'=>true];}

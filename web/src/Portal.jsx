@@ -1,3 +1,6 @@
+import FooterSettings from './FooterSettings'
+import {Share2} from 'lucide-react'
+import {categoryTree,validParents} from './category-tree'
 import CsvManager from './CsvManager'
 import HomepageManager from './HomepageManager'
 import Paging, {usePage} from './Paging'
@@ -60,7 +63,7 @@ const date = (t, locale) =>
     timeZone: 'Asia/Dhaka',
   })
 const number = (n) => (n == null ? '' : n / 100)
-const url = (p) => '/product/' + p.slug + '?sku=' + encodeURIComponent(p.sku)
+import {productLink as url} from '../product-link.mjs'
 function Logo() {
   
 
@@ -115,7 +118,8 @@ function Access({ role, session, perform, error, busy }) {
   const { tr, locale } = useLanguage()
 
   const [join, set] = useState(false)
-  const Icon = roles[role]
+  const verifying = session.verification_required === true
+  const Icon = verifying ? ShieldCheck : roles[role]
   return (
     <div className="entry">
       <section>
@@ -126,60 +130,80 @@ function Access({ role, session, perform, error, busy }) {
             <Icon />
           </span>
           <h1>
-            {join
+            {verifying ? tr("Two-factor authentication") : join
               ? role === 'vendor'
                 ? tr("Apply as a vendor")
                 : tr("Create your account")
               : tr(labels[role]) + (locale==='bn-BD'?' হিসেবে ':' ') + tr('sign in')}
           </h1>
           <p>
-            {join
-              ? tr("Choose a password of at least 12 characters.")
+            {verifying
+              ? tr("Enter the six-digit code from your authenticator app or use your recovery code.")
+              : join ? tr("Choose a password of at least 12 characters.")
               : tr({
                   admin: 'Manage the catalogue, stores and user access.',
                   vendor: 'Manage your store, prices and availability.',
                   customer: 'Follow prices and manage your saved products.',
                 }[role])}
           </p>
-          <form key={join} onSubmit={(e) => perform(join ? 'register' : 'login', { ...values(e), role })}>
-            {join && <Field label={tr("Full name")} name="name" maxLength={80} />}
-            {join && role === 'vendor' && (
-              <>
-                <Field label={tr("Store name")} name="store" />
-                <Field label={tr("Store domain")} name="host" placeholder="shop.example" />
-              </>
-            )}
-            <Field
-              label={tr("Email address")}
-              type="email"
-              autoComplete="email"
-              name="email"
-              value={session.demo && !join ? role + '@costbd.test' : ''}
-            />
-            <Pass newPass={join} />
-            {!join && <Field name="code" label={tr("Authenticator or recovery code (if enabled)")} autoComplete="one-time-code" required={false} maxLength={32}/>}
-            {join && <Pass name="password_confirmation" label={tr("Confirm password")} newPass />}
+          {role==='customer' && session.google_enabled && !verifying && <>
+            <button type="button" className="google-access" disabled={busy} onClick={()=>perform('google-start',{})}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.56c2.08-1.92 3.28-4.74 3.28-8.1Z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.56-2.77c-.99.66-2.25 1.05-3.72 1.05-2.86 0-5.29-1.93-6.16-4.53H2.16v2.84A11 11 0 0 0 12 23Z"/>
+                <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.16a11 11 0 0 0 0 9.88Z"/>
+                <path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.84 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/>
+              </svg>
+              {locale==='bn-BD'?'Google দিয়ে চালিয়ে যান':'Continue with Google'}
+            </button>
+            <div className="google-divider">{locale==='bn-BD'?'অথবা ইমেইল ব্যবহার করুন':'or use email'}</div>
+          </>}
+          <form key={verifying ? 'verify' : join ? 'register' : 'login'} onSubmit={(e) => {
+            const data = values(e)
+            if (verifying) perform('login-verify', { code: data.code.trim() })
+            else perform(join ? 'register' : 'login', { ...data, role })
+          }}>
+            {verifying ? (
+              <Field name="code" label={tr("Authenticator or recovery code")} autoComplete="one-time-code"
+                autoCapitalize="none" spellCheck={false} maxLength={32} autoFocus />
+            ) : <>
+              {join && <Field label={tr("Full name")} name="name" maxLength={80} />}
+              {join && role === 'vendor' && (
+                <>
+                  <Field label={tr("Store name")} name="store" />
+                  <Field label={tr("Store domain")} name="host" placeholder="shop.example" />
+                </>
+              )}
+              <Field
+                label={tr("Email address")}
+                type="email"
+                autoComplete="email"
+                name="email"
+              />
+              <Pass newPass={join} />
+              {join && <Pass name="password_confirmation" label={tr("Confirm password")} newPass />}
+            </>}
             {error && (
               <div className="bad" role="alert">
                 {tr(error)}
               </div>
             )}
             <button className="primary" disabled={busy}>
-              {busy ? tr("Please wait…") : join ? tr("Submit registration") : tr("Sign in")}
+              {busy ? tr("Please wait…") : verifying ? tr("Verify") : join ? tr("Submit registration") : tr("Sign in")}
               <ArrowRight />
             </button>
           </form>
-          {role !== 'admin' && (
-            <button className="textbtn" onClick={() => set(!join)}>
+          {verifying ? (
+            <button className="textbtn" disabled={busy} onClick={() => perform('logout', {})}>
+              {tr("Back to sign in")}
+            </button>
+          ) : role !== 'admin' && (
+            <button className="textbtn" disabled={busy} onClick={() => set(!join)}>
               {join ? tr("Back to sign in") : role === 'customer' ? tr("Create an account") : tr("Register a new store")}
             </button>
           )}
-          {session.demo && !join && (
-            <p className="hint">
-              {tr("Local demo · Run")} <code>sh accounts.sh</code> {tr("in the CostBD folder to see your passwords.")}
-            </p>
-          )}
         </div>
+        <div className="cost-policy-links"><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a></div>
         <a className="back" href="/">
           <ArrowLeft />
           {tr("Back to shopping")}
@@ -188,7 +212,7 @@ function Access({ role, session, perform, error, busy }) {
       <aside>
         <div>
           <h2>{tr("Choose your panel")}</h2>
-          {Object.keys(roles).map((r) => {
+          {['vendor', 'customer'].map((r) => {
             const I = roles[r]
             return (
               <a key={r} className={role === r ? 'selected' : ''} href={'/' + r}>
@@ -205,7 +229,7 @@ function Access({ role, session, perform, error, busy }) {
 }
 const nav = {
   publisher: ['Affiliate publisher', Tag], publishers: ['Publishers', Users], finance: ['Finance', Tag], affiliate: ['Affiliate', Tag],
-  overview: ['Overview', LayoutDashboard], csv: ['Import & Export', LayoutDashboard], homepage: ['Homepage management', LayoutDashboard],
+  overview: ['Overview', LayoutDashboard], csv: ['Import & Export', LayoutDashboard], homepage: ['Homepage management', LayoutDashboard], footer: ['Footer settings', Share2],
   products: ['Products', Package], matches: ['Product matching', Search],
   categories: ['Categories', Layers3],
   offers: ['Offers', Tags],
@@ -222,11 +246,11 @@ const nav = {
   profile: ['Profile', UserRound],
 }
 const menus = {
-  admin: ['overview', 'csv', 'homepage', 'orders', 'products', 'matches', 'categories', 'brands', 'deals', 'coupons', 'payments', 'finance', 'affiliate', 'publishers', 'shipping', 'stores', 'vendors', 'users', 'events', 'security', 'profile'],
+  admin: ['overview', 'csv', 'homepage', 'footer', 'orders', 'products', 'offers', 'matches', 'categories', 'brands', 'deals', 'coupons', 'payments', 'finance', 'affiliate', 'publishers', 'shipping', 'stores', 'vendors', 'users', 'events', 'security', 'profile'],
   vendor: ['overview', 'csv', 'store-page', 'orders', 'products', 'matches', 'finance', 'security', 'profile'],
   customer: ['overview', 'orders', 'items', 'targets', 'alerts', 'notifications', 'publisher', 'security', 'profile'],
 }
-const status = (o) =>
+const status = (o) => o.offer_status || (
   !o.enabled
     ? 'In review'
     : !o.active
@@ -237,7 +261,7 @@ const status = (o) =>
           ? 'Out of stock'
           : !o.fresh
             ? 'Expired'
-            : 'Live'
+            : 'Live')
 const reached = (p) => p.target_minor != null && p.total != null && p.total <= p.target_minor
 function Badge({ children }) {
   const { tr } = useLanguage()
@@ -286,7 +310,7 @@ function Overview({ role, d, go, edit }) {
       ? [
           ['Products', d.counts.products, Package, 'products'],
           ['Active stores', d.counts.stores, Store, 'stores'],
-          ['Live store prices', d.counts.live, Tags, 'products'],
+          ['Live store prices', d.counts.live, Tags, 'offers'],
           ['Users', d.counts.users, Users, 'users'],
         ]
       : [
@@ -298,7 +322,7 @@ function Overview({ role, d, go, edit }) {
     <>
       <div className="metrics">
         {counts.map(([title, n, I, key]) => (
-          <button key={title} onClick={() => go(key)}>
+          <button key={title} onClick={() => go(key,admin && key==="offers"?"Live":"All")}>
             <span className="iconbox">
               <I />
             </span>
@@ -324,7 +348,7 @@ function Overview({ role, d, go, edit }) {
           <section className="block">
             <div className="block-title">
               <h2>{admin ? tr('Recent store prices') : tr('Recent offers')}</h2>
-              <button className="textbtn" onClick={() => go(admin ? 'products' : 'offers')}>
+              <button className="textbtn" onClick={() => go('offers')}>
                 {tr("View all")} <ChevronRight />
               </button>
             </div>
@@ -337,7 +361,7 @@ function Overview({ role, d, go, edit }) {
                   className="offerline"
                   key={o.id}
                   disabled={!o.active && !admin}
-                  onClick={() => { if (admin) { const product=d.products.find(p=>p.slug===o.slug); if(product) edit('product',product); } else { const product=d.products.find(p=>p.slug===o.slug); if(product && !product.published && product.store_id===d.stores[0]?.id) edit('product',product); else edit('offer',o) } }}
+                  onClick={() => { if (admin) go('offers','All','#'+o.id); else { const product=d.products.find(p=>p.slug===o.slug); if(product && !product.published && product.store_id===d.stores[0]?.id) edit('product',product); else edit('offer',o) } }}
                 >
                   <Product p={o} />
                   <span className="sellername">{o.store}</span>
@@ -367,14 +391,14 @@ function Overview({ role, d, go, edit }) {
                     )
                   })
                 : ['Live', 'In review', 'Out of stock', 'Expired', 'Hidden', 'Store paused'].map((t) => (
-                    <button key={t} className="storeline" onClick={() => go(admin ? 'products' : 'offers')}>
+                    <button key={t} className="storeline" onClick={() => go('offers')}>
                       <span>{tr(t)}</span>
                       <b>{d.offers.filter((o) => status(o) === t).length}</b>
                     </button>
                   ))}
             </section>
             {admin && (
-              <button className="queue" onClick={() => go(admin ? 'products' : 'offers')}>
+              <button className="queue" onClick={() => go("offers","In review")}>
                 <ShieldCheck />
                 <span>
                   {tr("Store price review")}<b>{digits(d.counts.pending)} {tr("pending")}</b>
@@ -439,14 +463,16 @@ function Watchlist({ items, edit, perform }) {
     </div>
   )
 }
-function Records({ tab, d, role, perform, edit, busy }) {
+function Records({ offerView, tab, d, role, perform, edit, busy }) {
   const { tr, digits, locale } = useLanguage()
 
   const [q, set] = useState(''),
-    [filter, choose] = useState('All')
+    [filter, choose] = useState(tab==='offers'?offerView.filter:'All')
   const [selected, setSelected] = useState([])
   useEffect(()=>setSelected([]),[d])
-  const paging=usePage(tab,d,role==='admin')
+  const reviewing=tab==='offers' && role==='admin'
+  const paging=usePage(tab,d,role==='admin',filter,reviewing?offerView.query:'')
+  useEffect(()=>{if(reviewing)setSelected([])},[paging.data,reviewing])
   const top=useRef(null)
   useEffect(()=>{
     if(tab==='products'&&top.current?.getBoundingClientRect().top < -100)
@@ -462,7 +488,16 @@ function Records({ tab, d, role, perform, edit, busy }) {
   const admin = role === 'admin'
   const bulk = admin && tab === 'products'
   const picked = bulk ? selected : []
-  const togglePick = id => setSelected(old=>old.some(p=>p.id===id)?old.filter(p=>p.id!==id):old.length<50?[...old,rows.find(p=>p.id===id)]:old)
+  const togglePick = id => setSelected(old=>old.some(p=>p.id===id)?old.filter(p=>p.id!==id):old.length<1000?[...old,rows.find(p=>p.id===id)]:old)
+  const differentHost=r=>r.url && r.store_host && linkHost(r.url)!==r.store_host.toLowerCase()
+  const moderateOffers=(list,active)=>{
+    const offers=list.filter(r=>!!r.enabled!==active).map(({id,price_minor,url,variant_id,store_id})=>({id,price_minor,url,variant_id,store_id}))
+    if(!offers.length)return
+    const mismatches=active?list.filter(r=>!r.enabled && differentHost(r)).length:0
+    const warning=mismatches?mismatches+' link(s) use a different domain from the store. Confirm you checked the destinations. ':'' 
+    if((list.length>1 || mismatches) && !window.confirm(warning+(active?'Approve ':'Pause ')+offers.length+' offer(s)?'))return
+    perform('moderate',{type:'offers',offers,active},active?'Approved. Only eligible offers appear on the storefront.':'Paused. These offers are now in review.')
+  }
   const toggle = (r, on, yes, no) => (
     <button
       disabled={busy}
@@ -480,7 +515,7 @@ function Records({ tab, d, role, perform, edit, busy }) {
   )
   const columns = {
     products: ['Product', 'Store', 'Variants', 'Status', 'Actions'],
-    categories: ['Category', 'Products', 'URL'],
+    categories: ['Category','Parent category','Order','Products','URL','Actions'],
     offers: ['Product', admin ? tr("Store") : tr("Visits"), 'Price', 'Delivery', 'Status', 'Actions'],
     stores: ['Store', 'Domain', 'Listings', 'Status', 'Actions'],
     brands: ['Brand','Products','Status','Actions'],
@@ -506,25 +541,26 @@ function Records({ tab, d, role, perform, edit, busy }) {
       case 'categories':
         return [
           <Product p={{...r,name:tr(r.name)}} />,
-          r.product_count,
-          <a className="textbtn" href={'/category/' + r.slug}>
-            {r.slug}
-          </a>,
+          r.parent_name ? tr(r.parent_name) : tr('Top level'),
+          r.sort_order, r.product_count,
+          <a className="textbtn" href={'/category/' + r.slug}>{r.slug}</a>,
+          <div className="actions">{change('category',r)}
+          {r.depth<3 && <button type="button" disabled={busy} className="light" onClick={()=>edit('category',{parent_id:r.id})}>+ {tr('Add child')}</button>}</div>,
         ]
       case 'offers':
         return [
           <Product p={r} />,
-          admin ? r.store : r.clicks,
+          admin ? <div><strong>{r.store}</strong><br/>{r.url && /^https:\/\//i.test(r.url)?<a className="textbtn" href={r.url} target="_blank" rel="noopener noreferrer" title={r.url}>{linkHost(r.url)||'View link'} ↗</a>:<small>{r.purchase_type==='external'?'Missing URL':r.purchase_type}</small>}{differentHost(r)&&<div style={{color:'#924500',fontSize:12}}>Different domain · Store uses {r.store_host}</div>}</div> : r.clicks,
           digits(tr(fmt(r.price_minor))),
           r.delivery_minor === 0 ? tr("Free") : digits(tr(fmt(r.delivery_minor))),
           <Badge>{status(r)}</Badge>,
           <div className="actions">
             {(admin || r.active) && change('offer', r)}
-            {admin && toggle(r, r.enabled, tr("Pause"), tr("Approve"))}
+             {admin && <button className={r.enabled?'light':'primary'} disabled={busy||paging.loading||!!paging.error} onClick={()=>moderateOffers([r],!r.enabled)}>{tr(r.enabled?'Pause':'Approve')}</button>}
           </div>,
         ]
       case 'brands':
-        return [r.name,r.product_count,<Badge>{r.active?'Active':'Archived'}</Badge>,<div className="actions">{change('brand',r)}<button className="light" disabled={busy} onClick={()=>perform('brand',{id:r.id,name:r.name,active:!r.active},tr("Brand status updated"))}>{r.active?tr("Archive"):tr("Restore")}</button></div>]
+        return [<span className="store-list-name admin-brand">{r.logo&&<img src={r.logo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}{r.active?<a href={'/brand/'+r.slug}>{r.name}</a>:r.name}</span>,r.product_count,<Badge>{r.active?'Active':'Archived'}</Badge>,<div className="actions">{change('brand',r)}<button className="light" disabled={busy} onClick={()=>perform('brand',{id:r.id,name:r.name,active:!r.active},tr("Brand status updated"))}>{r.active?tr("Archive"):tr("Restore")}</button></div>]
       case 'vendors':
         return [r.name,r.email,d.stores.find(s=>s.id===r.store_id)?.name,<Badge>{r.active?'Active':'Suspended'}</Badge>,<div className="actions">{change('vendor',r)}<button className="light" disabled={busy} onClick={()=>perform('moderate',{type:'users',id:r.id,active:!r.active},tr("Vendor status updated"))}>{r.active?tr("Suspend"):tr("Restore")}</button></div>]
       case 'stores':
@@ -561,15 +597,22 @@ function Records({ tab, d, role, perform, edit, busy }) {
           />
         </div>
         {tab === 'offers' && (
-          <select aria-label={tr("Offer status")} value={filter} onChange={(e) => choose(e.target.value)}>
-            {['All', 'In review', 'Live', 'Out of stock', 'Expired', 'Hidden', 'Store paused'].map((s) => (
+          <select aria-label={tr("Offer status")} value={filter} onChange={e => {choose(e.target.value);paging.go(1)}}>
+            {['All', 'In review', 'Live', 'Out of stock', 'Expired', 'Hidden', 'Store paused','Scheduled','Needs edit'].map((s) => (
               <option key={s} value={s}>{tr(s)}</option>
             ))}
           </select>
         )}
-        {bulk && <div className="actions"><button className="primary" disabled={busy || picked.length<2 || !picked.some(p=>p.published)} onClick={()=>edit('bulk-merge',{products:picked})}>Merge ({picked.length})</button><button className="light" disabled={!picked.length || busy} onClick={()=>setSelected([])}>Clear selection</button></div>}
-        {bulk?<small>{digits(rows.length)} products on this page</small>:<small>{digits(admin?d.meta.total:rows.length)} {tr("results")}</small>}
+        {reviewing && <div className="actions">
+          <button className="light" disabled={busy||paging.loading||!rows.length} onClick={()=>setSelected(selected.length===rows.length?[]:rows)}>{selected.length && selected.length===rows.length?'Clear selection':'Select all on page'}</button>
+          {[true,false].map(active=><button key={String(active)} className={active?'primary':'light'} disabled={busy||paging.loading||!!paging.error||!selected.some(r=>!!r.enabled!==active)} onClick={()=>moderateOffers(selected,active)}>{active?'Approve selected':'Pause selected'} ({selected.filter(r=>!!r.enabled!==active).length})</button>)}
+        </div>}
+        {bulk && <div className="actions"><button className="light" disabled={busy || paging.loading || !rows.length || new Set([...picked.map(p=>p.id),...rows.map(p=>p.id)]).size>1000} onClick={()=>setSelected(old=>[...new Map([...old,...rows].map(p=>[p.id,p])).values()])}>Select all on page</button><button className="primary" disabled={busy || !picked.length} onClick={()=>perform('bulk-products',{action:'publish',product_ids:picked.map(p=>p.id),confirmed:true},'Selected products published')}>Publish selected ({picked.length})</button><button className="light" style={{color:'#b91c1c'}} disabled={busy || !picked.length} onClick={()=>{if(window.confirm(`Permanently delete ${picked.length} selected products and their related catalog records? This cannot be undone.`))perform('bulk-products',{action:'delete',product_ids:picked.map(p=>p.id),confirmed:true},'Selected products deleted')}}>Delete selected ({picked.length})</button><button className="primary" disabled={busy || picked.length<2 || picked.length>50 || !picked.some(p=>p.published)} onClick={()=>edit('bulk-merge',{products:picked})}>Merge ({picked.length})</button><button className="light" disabled={!picked.length || busy} onClick={()=>setSelected([])}>Clear selection</button></div>}
+        {bulk?<small>{digits(rows.length)} products on this page</small>:<small>{digits(admin?d.meta.total:rows.length)} {tr((admin?d.meta.total:rows.length)===1?"result":"results")}</small>}
       </div>
+      {tab==='categories' && !paging.query && d.meta.total===0 && <div className="tree-setup"><h3>{tr('Organize your categories')}</h3>
+        <p>{tr('Create your own categories or start with a retail category tree. No products or prices will be added.')}</p>
+        <button type="button" className="primary" disabled={busy} onClick={()=>perform('category',{install_tree:true},tr('Categories created'))}>{tr('Create starter categories')}</button></div>}
       {bulk&&<Paging state={paging} position="top"/>}
       {role === 'customer' ? (
         <Watchlist items={rows} edit={edit} perform={perform} />
@@ -578,7 +621,7 @@ function Records({ tab, d, role, perform, edit, busy }) {
           <table>
             <thead>
               <tr>
-                {bulk && <th scope="col">Select</th>}
+                {(bulk||reviewing) && <th scope="col">Select</th>}
                 {columns[tab].map((c) => (
                   <th key={c}>{tr(c)}</th>
                 ))}
@@ -587,7 +630,7 @@ function Records({ tab, d, role, perform, edit, busy }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  {bulk && <td><input type="checkbox" aria-label={`Select ${r.name}`} checked={selected.some(p=>p.id===r.id)} disabled={busy || (!selected.some(p=>p.id===r.id)&&picked.length>=50)} onChange={()=>togglePick(r.id)}/></td>}
+                  {(bulk||reviewing) && <td><input type="checkbox" aria-label={`Select ${r.name} ${r.store||""}`} checked={selected.some(p=>p.id===r.id)} disabled={busy || paging.loading || (!selected.some(p=>p.id===r.id)&&picked.length>=1000)} onChange={()=>togglePick(r.id)}/></td>}
                   {cells(r).map((c, i) => (
                     <td key={i}>{c}</td>
                   ))}
@@ -622,7 +665,7 @@ function linkHost(value) {
     return null
   }
 }
-function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
+function Editor({ modal, close, d, role, perform, busy, error, edit }) {
   const { tr } = useLanguage()
 
   const { kind, r } = modal
@@ -632,7 +675,7 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
     if (kind !== "product") ref.current.showModal()
   }, [])
   const [store, pick] = useState(r.store_id || d.stores?.[0]?.id)
-  const [image, select] = useState(r.image || d.categories?.[0]?.image || '/images/123-2.webp')
+  const [image, select] = useState(r.image==='/favicon.svg'?'':r.image || '')
   const [brand, setBrand] = useState(r.brand || '')
   const [matchSearch,setMatchSearch]=useState('')
   const [photo, setPhoto] = useState(null)
@@ -694,33 +737,18 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
       ...(d.categories || []).map((c) => c.image),
     ]),
   ]
-  const selectedStore = d.stores?.find((s) => s.id === Number(store))
+  const selectedStore = d.stores?.find((s) => s.id === Number(store)) || {name:r.store,host:r.store_host}
   const [purchaseType,setPurchaseType]=useState(r.purchase_type || 'external')
   const internal=purchaseType !== 'external'
   const [link, setLink] = useState(r.url || '')
   const [affiliate, setAffiliate] = useState(!!r.affiliate)
-  const [approved, setApproved] = useState(r.approved_affiliate_host || '')
   const host = linkHost(link)
-  const external = host && host !== selectedStore?.host
   const admin = role === 'admin'
   const locked = !admin && !!r.affiliate
-  const mismatch = external && (!affiliate || (!admin && !locked))
-  const needsApproval = !internal && admin && affiliate && external
-  const urlError =
-    kind !== 'offer' || internal
-      ? ''
-      : !link.trim()
-        ? demo
-          ? ''
-          : tr("A product URL is required for live offers.")
-        : !host
-          ? tr("Use a full HTTPS URL without credentials or a port.")
-          : mismatch
-            ? admin
-              ? tr("Different domain. Use the store website or select Affiliate link and approve the partner domain.")
-              : tr("Use the registered store domain. Only admins can approve affiliate links.")
-            : ''
-  const invalidLink = kind === 'offer' && (!!urlError || (needsApproval && approved !== host))
+  const urlError = kind !== 'offer' || internal ? '' : !link.trim()
+    ? tr("A product URL is required for live offers.")
+    : !host ? tr("Use a full HTTPS URL without credentials or a port.") : ''
+  const invalidLink = kind === 'offer' && !!urlError
   const variants = (r.matchedVariant?[r.matchedVariant]:d.variants)?.filter(v=>!matchSearch || (v.name+' '+v.brand+' '+v.label+' '+v.sku).toLowerCase().includes(matchSearch.toLowerCase())).filter(v=>!r.product_slug || v.slug===r.product_slug).filter((v) =>
     r.id
       ? v.id === r.variant_id
@@ -745,7 +773,7 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
           in_stock: internal ? Number(v.quantity)>0 : !!v.stock,
           purchase_type:purchaseType, quantity:internal?Number(v.quantity):0,
           ...(locked ? {} : { url: internal?null:link.trim() }),
-          ...(admin ? { affiliate: !internal && affiliate, approved_affiliate_host: needsApproval ? approved : null } : {}),
+          ...(admin ? { affiliate: !internal && affiliate, approved_affiliate_host: null } : {}),
         },
         tr("Offer saved"),
       )
@@ -756,15 +784,15 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
       form.delete('new_brand')
       form.delete('photo'); form.delete('photos'); photos.forEach(f=>form.append('photos[]',f)); form.set('keep_gallery',JSON.stringify(gallery)); form.set('primary_image',primary)
       form.set('confirm_distinct',v.confirm_distinct?'1':'0')
-      form.set('removed_offers',JSON.stringify(removed)); form.set('store_offers',JSON.stringify(storeRows.map(row=>({...row,store_id:Number(row.store_id),price_minor:minor(row.price),original_minor:minor(row.original||''),delivery_minor:minor(row.delivery),quantity:Number(row.quantity),in_stock:row.stock,affiliate:row.type==='external'&&row.affiliate,url:row.type==='external'&&!(demo&&row.url==='#')?row.url:null,purchase_type:row.type}))))
+      form.set('removed_offers',JSON.stringify(removed)); form.set('store_offers',JSON.stringify(storeRows.map(row=>({...row,store_id:Number(row.store_id),price_minor:minor(row.price),original_minor:minor(row.original||''),delivery_minor:minor(row.delivery),quantity:Number(row.quantity),in_stock:row.stock,affiliate:row.type==='external'&&row.affiliate,url:row.type==='external'?row.url:null,purchase_type:row.type}))))
       return perform(kind, form, tr("Changes saved"))
     }
-    if (kind==='store') {
+    if (kind==='store' || kind==='brand') {
       const form=new FormData(e.currentTarget)
       if(r.id) form.set('id',r.id)
       return perform(kind,form,tr('Changes saved'))
     }
-    if (['brand','vendor'].includes(kind)) return perform(kind,{...v,id:r.id,active:v.active==='1',...(kind==='vendor'&&r.id?{store_id:r.store_id}:{})},tr("Changes saved"))
+    if (kind==='vendor') return perform(kind,{...v,id:r.id,active:v.active==='1',...(r.id?{store_id:r.store_id}:{})},tr("Changes saved"))
     return perform(kind, { id: r.id, ...v }, tr("Changes saved"))
   }
   return (
@@ -781,7 +809,7 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
         {['brand','store','vendor'].includes(kind) && <>
           <Field name="name" label={tr("Name")} value={r.name} maxLength={70}/>
           {kind==='store' && <Field name="host" label={tr("Domain (without https://)")} value={r.host}/>}
-          {kind==='store' && <StoreLogo logo={r.logo} admin/>}
+          {['brand','store'].includes(kind) && <StoreLogo logo={r.logo} admin brand={kind==='brand'}/>}
           {kind==='vendor' && <>
             <Field name="email" label={tr("Email")} type="email" value={r.email}/>
             <Field label={tr("Store")}><select name="store_id" defaultValue={r.store_id||''} required disabled={!!r.id}><option value="">{tr("Select store")}</option>{d.stores.filter(s=>s.id===r.store_id||!d.vendors.some(v=>v.store_id===s.id)).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
@@ -811,14 +839,13 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
         )}
         {kind === 'offer' && (
           <>
-            {r.id && <Product p={r} />}
+            {r.id && <><Product p={r} /><strong>{r.store}</strong></>}
             {role === 'admin' && !r.id && (
               <Field label={tr("Store")}>
                 <select
                   value={store}
                   onChange={(e) => {
                     pick(Number(e.target.value))
-                    setApproved('')
                   }}
                   required
                 >
@@ -870,7 +897,7 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
                   type="url"
                   name="url"
                   placeholder={'https://' + (selectedStore?.host || 'shop.example') + '/…'}
-                  required={!demo}
+                  required
                   value={link}
                   maxLength={2000}
                   disabled={locked}
@@ -878,13 +905,11 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
                   aria-invalid={!!urlError}
                   onChange={(e) => {
                     setLink(e.target.value)
-                    setApproved('')
                   }}
                 />
               </Field>
               <small id="url-hint">
                 {selectedStore?.name} · <strong>{selectedStore?.host}</strong>
-                {demo && " " + tr("· Optional for fictional offers; enter a real HTTPS URL to enable Visit store")}
               </small>
               <div className="offer-flags">
                 <label className="tick">
@@ -898,7 +923,6 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
                       checked={affiliate}
                       onChange={(e) => {
                         setAffiliate(e.target.checked)
-                        setApproved('')
                       }}
                     />{' '}
                     {tr("Affiliate link")}
@@ -910,22 +934,6 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
                   {urlError}
                 </div>
               )}
-              {needsApproval && (
-                <div className="partner-approval">
-                  <label className="tick">
-                    <input
-                      type="checkbox"
-                      name="approve"
-                      checked={approved === host}
-                      onChange={(e) => setApproved(e.target.checked ? host : '')}
-                    />
-                    <span>
-                      {tr("Approve")} <strong>{host}</strong> {tr("for this offer only")}
-                    </span>
-                  </label>
-                  <small>{tr("Confirm this is a trusted affiliate destination for")} {selectedStore?.name}.</small>
-                </div>
-              )}
               {!admin && (
                 <small>
                   {locked
@@ -933,13 +941,20 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
                     : tr("New listings and changed URLs need approval.")}
                 </small>
               )}
-              {demo && <small>{tr("Demo links are saved without sending shoppers to external sites.")}</small>}
             </div>}
           </>
         )}
         {['product', 'category'].includes(kind) && (
           <>
             <div className={kind==='product'?'product-basic':''}><div>{kind==='product'&&<h3><Package/> Product Basic Details</h3>}{kind==='product'?<div className="product-search"><Field label="Product Name"><input name="name" required maxLength={100} autoComplete="off" value={productName} onChange={e=>setProductName(e.target.value)}/></Field>{!r.id&&searchStatus&&<div className="product-suggestions" role="status"><small>{searchStatus}</small>{suggestions.map(p=><button type="button" key={p.id} onClick={()=>edit('product',p)}>{p.image&&<img src={p.image} alt=""/>}<span><strong>{p.name}</strong><small>{p.brand} · {p.slug}</small></span><span>Use product →</span></button>)}</div>}</div>:<Field name="name" label={tr("Name")} value={r.name}/>}
+            {kind==='category' && <>
+              <Field label={tr("Parent category")}><select name="parent_id" defaultValue={r.parent_id??''}>
+                <option value="">{tr("Top level")}</option>
+                {validParents(d.categories,r.id).map(c=><option key={c.id} value={c.id}>{c.path}</option>)}
+              </select></Field>
+              <Field type="number" name="sort_order" label={tr("Display order")} min="0" max="65535" value={r.sort_order??100}/>
+              <small>{tr('Lower numbers appear first. Leave the image blank for an automatic icon.')}</small>
+            </>}
             {kind === 'product' && (
               <>
                 <div className="pair">
@@ -951,9 +966,9 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
                   </Field>
                   <Field label={tr("Category")}>
                     <select name="category_id" required defaultValue={r.category_id}>
-                      {d.categories.map((c) => (
+                      {categoryTree(d.categories).flat.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {tr(c.name)}
+                          {c.path}
                         </option>
                       ))}
                     </select>
@@ -970,24 +985,24 @@ function Editor({ modal, close, d, role, perform, busy, error, demo, edit }) {
               <div className="gallery-editor">{gallery.map(url=><div key={url}><img src={url} alt="Product image"/><label><input type="radio" checked={primary===url} onChange={()=>setPrimary(url)}/> Primary</label><button type="button" className="light" onClick={()=>{setGallery(g=>g.filter(x=>x!==url));if(primary===url)setPrimary(gallery.find(x=>x!==url)||'new:0')}}>Remove</button></div>)}{photoPreviews.map((url,i)=><div key={url}><img src={url} alt="New image"/><label><input type="radio" checked={primary===`new:${i}`} onChange={()=>setPrimary(`new:${i}`)}/> Primary</label><button type="button" className="light" onClick={()=>{setPhotos(p=>p.filter((_,j)=>j!==i));setPrimary(gallery[0]||"new:0")}}>Remove</button></div>)}</div>
               </div><label className="upload-zone" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addPhotos(e.dataTransfer.files)}}><Plus/> Upload Images<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e=>{addPhotos(e.target.files);e.target.value=''}}/>
               <small>PNG, JPG, WebP · Up to 8 images, 5 MB each. Drag and drop or click to browse.</small></label>{photoError&&<p className="bad" role="alert">{photoError}</p>}
-            </div> : <Field label={tr("Local image")}>
+            </div> : <Field label={tr("Category image (optional)")}>
               <div className="picpick">
-                <img src={image} alt="" />
+                <img src={image || "/favicon.svg"} alt="" />
                 <input
                   name="image"
                   value={image}
                   onChange={(e) => select(e.target.value)}
                   list="images"
-                  required
+                  placeholder="/images/category.webp"
                 />
                 <datalist id="images">
-                  {images.map((i) => (
+                  {images.filter(i=>i?.startsWith('/images/')).map((i) => (
                     <option value={i} key={i} />
                   ))}
                 </datalist>
               </div>
             </Field>}</div>
-            {kind==='product' && <section className="store-editor"><h3><Store/> Store Prices</h3><p>{admin?"Add prices from multiple stores to help users compare.":"Your store is fixed. Add prices for each variant. Products require administrator review."} Removed prices are disabled, not deleted.</p><datalist id="product-variant-options">{Array.from(new Set([...productVariants.map(v=>v.label),...storeRows.map(row=>row.variant_label).filter(Boolean)])).map(label=><option key={label} value={label}/>)}</datalist><div className="store-scroll"><table><thead><tr>{['Variant','Store','Price (BDT)','Original price','Delivery','Availability','Purchase type','Store link / affiliate','Savings / status','Action'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{storeRows.map((row,i)=><tr key={row.id||`new-${i}`}><td><input aria-label="Variant" list="product-variant-options" maxLength={120} required placeholder="Select or type" value={row.variant_label??productVariants.find(v=>String(v.id)===String(row.variant_id))?.label??''} onChange={e=>changeRow(i,"variant_label",e.target.value)}/></td><td>{d.stores.find(x=>String(x.id)===row.store_id)?.logo&&<img className="store-logo" src={d.stores.find(x=>String(x.id)===row.store_id).logo} alt=""/>}<select aria-label="Store" required disabled={!admin||!!row.id} value={row.store_id} onChange={e=>changeRow(i,'store_id',e.target.value)}><option value="">Select store</option>{d.stores.filter(x=>x.active||String(x.id)===row.store_id).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></td><td><input aria-label="Price" type="number" min="0.01" step="0.01" required value={row.price} onChange={e=>changeRow(i,'price',e.target.value)}/></td><td><input aria-label="Original price" type="number" min={row.price||"0.01"} step="0.01" value={row.original||''} onChange={e=>changeRow(i,'original',e.target.value)}/></td><td><input aria-label="Delivery" type="number" min="0" step="0.01" required={row.type!=='external'} value={row.delivery} onChange={e=>changeRow(i,'delivery',e.target.value)}/></td><td>{row.type==='external'?<select aria-label="Availability" value={String(row.stock)} onChange={e=>changeRow(i,'stock',e.target.value==='true')}><option value="true">In stock</option><option value="false">Out of stock</option></select>:<input aria-label="Quantity" type="number" min="0" required value={row.quantity} onChange={e=>changeRow(i,'quantity',e.target.value)}/>}</td><td><select aria-label="Purchase type" value={row.type} onChange={e=>changeRow(i,'type',e.target.value)}><option value="external">External</option>{admin&&<option value="direct">Direct</option>}<option value="vendor">Vendor</option></select></td><td>{row.type==='external'&&<><input aria-label="Store URL" type={demo&&row.url==='#'?"text":"url"} required={!demo} value={row.url} onChange={e=>changeRow(i,'url',e.target.value)}/><label hidden={!admin}><input type="checkbox" checked={row.affiliate} onChange={e=>changeRow(i,'affiliate',e.target.checked)}/> Affiliate</label>{admin&&row.affiliate&&<input aria-label="Approved affiliate host" placeholder="Approved host (if different)" value={row.approved_affiliate_host} onChange={e=>changeRow(i,'approved_affiliate_host',e.target.value)}/>}</>}</td><td><span className="saving-pill">{Number(row.original)>Number(row.price)&&Number(row.price)>0?`Save ৳${(Number(row.original)-Number(row.price)).toFixed(2)}`:"—"}</span>{admin&&row.id&&<label><input type="checkbox" checked={row.enabled} onChange={e=>changeRow(i,"enabled",e.target.checked)}/> Enabled</label>}</td><td><button type="button" className="remove-offer" onClick={()=>{if(row.id)setRemoved(v=>[...v,row.id]);setStoreRows(rows=>rows.filter((_,j)=>j!==i))}}>Remove</button></td></tr>)}</tbody></table></div><button type="button" className="light" onClick={()=>setStoreRows(rows=>[...rows,{variant_label:productVariants[0]?.label||'',store_id:admin?'':String(d.stores[0]?.id||''),price:'',delivery:'',stock:true,type:'external',quantity:0,url:'',affiliate:false,approved_affiliate_host:''}])}>{admin?'+ Add another store':'+ Add variant price'}</button></section>}
+            {kind==='product' && <section className="store-editor"><h3><Store/> Store Prices</h3><p>{admin?"Add prices from multiple stores to help users compare.":"Your store is fixed. Add prices for each variant. Products require administrator review."} Removed prices are disabled, not deleted.</p><datalist id="product-variant-options">{Array.from(new Set([...productVariants.map(v=>v.label),...storeRows.map(row=>row.variant_label).filter(Boolean)])).map(label=><option key={label} value={label}/>)}</datalist><div className="store-scroll"><table><thead><tr>{['Variant','Store','Price (BDT)','Original price','Delivery','Availability','Purchase type','Store link / affiliate','Savings / status','Action'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{storeRows.map((row,i)=><tr key={row.id||`new-${i}`}><td><input aria-label="Variant" list="product-variant-options" maxLength={120} required placeholder="Select or type" value={row.variant_label??productVariants.find(v=>String(v.id)===String(row.variant_id))?.label??''} onChange={e=>changeRow(i,"variant_label",e.target.value)}/></td><td>{d.stores.find(x=>String(x.id)===row.store_id)?.logo&&<img className="store-logo" src={d.stores.find(x=>String(x.id)===row.store_id).logo} alt=""/>}<select aria-label="Store" required disabled={!admin||!!row.id} value={row.store_id} onChange={e=>changeRow(i,'store_id',e.target.value)}><option value="">Select store</option>{d.stores.filter(x=>x.active||String(x.id)===row.store_id).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></td><td><input aria-label="Price" type="number" min="0.01" step="0.01" required value={row.price} onChange={e=>changeRow(i,'price',e.target.value)}/></td><td><input aria-label="Original price" type="number" min={row.price||"0.01"} step="0.01" value={row.original||''} onChange={e=>changeRow(i,'original',e.target.value)}/></td><td><input aria-label="Delivery" type="number" min="0" step="0.01" required={row.type!=='external'} value={row.delivery} onChange={e=>changeRow(i,'delivery',e.target.value)}/></td><td>{row.type==='external'?<select aria-label="Availability" value={String(row.stock)} onChange={e=>changeRow(i,'stock',e.target.value==='true')}><option value="true">In stock</option><option value="false">Out of stock</option></select>:<input aria-label="Quantity" type="number" min="0" required value={row.quantity} onChange={e=>changeRow(i,'quantity',e.target.value)}/>}</td><td><select aria-label="Purchase type" value={row.type} onChange={e=>changeRow(i,'type',e.target.value)}><option value="external">External</option>{admin&&<option value="direct">Direct</option>}<option value="vendor">Vendor</option></select></td><td>{row.type==='external'&&<><input aria-label="Store URL" type="url" pattern="https://.+" required value={row.url} onChange={e=>changeRow(i,'url',e.target.value)}/><label hidden={!admin}><input type="checkbox" checked={row.affiliate} onChange={e=>changeRow(i,'affiliate',e.target.checked)}/> Affiliate</label></>}</td><td><span className="saving-pill">{Number(row.original)>Number(row.price)&&Number(row.price)>0?`Save ৳${(Number(row.original)-Number(row.price)).toFixed(2)}`:"—"}</span>{admin&&row.id&&<label><input type="checkbox" checked={row.enabled} onChange={e=>changeRow(i,"enabled",e.target.checked)}/> Enabled</label>}</td><td><button type="button" className="remove-offer" onClick={()=>{if(row.id)setRemoved(v=>[...v,row.id]);setStoreRows(rows=>rows.filter((_,j)=>j!==i))}}>Remove</button></td></tr>)}</tbody></table></div><button type="button" className="light" onClick={()=>setStoreRows(rows=>[...rows,{variant_label:productVariants[0]?.label||'',store_id:admin?'':String(d.stores[0]?.id||''),price:'',delivery:'',stock:true,type:'external',quantity:0,url:'',affiliate:false,approved_affiliate_host:''}])}>{admin?'+ Add another store':'+ Add variant price'}</button></section>}
             {kind==='product' && <div className="product-bottom"><section className="store-editor"><h3>Additional Settings</h3><div className="pair"><Field name="seo_tags" label="Tags (comma separated)" value={r.seo_tags} required={false} maxLength={500}/><Field name="meta_title" label="Meta title" value={r.meta_title} required={false} maxLength={70}/><Field name="meta_description" label="Meta description" value={r.meta_description} required={false} maxLength={160}/></div></section><section className="store-editor"><h3>Publish Options</h3><div><Field label="Publishing status"><select name="publish_status" disabled={!admin} value={admin?publishStatus:"draft"} onChange={e=>setPublishStatus(e.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="scheduled">Scheduled</option></select></Field>{admin&&publishStatus==='scheduled'&&<Field name="publish_at" label="Publish date and time (Dhaka)" type="datetime-local" value={r.publish_at?new Date(new Date(r.publish_at.replace(' ','T').replace(/Z$/,'')+'Z').getTime()+21600000).toISOString().slice(0,16):''}/>}</div><button className="primary" disabled={busy}>{busy?"Saving…":!admin?"Submit for review":publishStatus==="draft"?"Save Draft":publishStatus==="scheduled"?"Schedule Product":r.id?"Update Product":"Publish Product"}</button></section></div>}
 
           </>
@@ -1056,8 +1071,10 @@ function Dashboard({ setSession, session, d, perform, busy, error, message, moda
   const pages = menus[role]
   const [tab, show] = useState(() => typeof window !== 'undefined' && window.location.hash === '#orders' ? 'orders' : 'overview'),
     [open, expand] = useState(false)
-  function go(t) {
-    if (t === 'offers') t = 'products'
+  const [offerView,setOfferView]=useState({filter:'All',query:''})
+  function go(t,filter='All',query='') {
+    if (t === 'offers' && role!=='admin') t='products'
+    if(t==='offers')setOfferView({filter,query})
     if (t === "orders" || location.hash === "#orders") history.replaceState(history.state, "", location.pathname + location.search + (t === "orders" ? "#orders" : ""))
     show(t)
     expand(false)
@@ -1066,7 +1083,7 @@ function Dashboard({ setSession, session, d, perform, busy, error, message, moda
   }
   const pending = role === 'vendor' && !d.stores[0]?.active
   const add =
-    { offers: 'offer', products: 'product', categories: 'category', brands:'brand', vendors:'vendor', stores:'store' }[tab] ||
+    { products: 'product', categories: 'category', brands:'brand', vendors:'vendor', stores:'store' }[tab] ||
     (tab === 'overview' && role === 'vendor' ? 'product' : null)
   return (
     <div className="workspace">
@@ -1107,20 +1124,20 @@ function Dashboard({ setSession, session, d, perform, busy, error, message, moda
           </button>
           <span>{tr(labels[role])} {tr("panel")}</span>
           <LanguageButton />
-          {session.demo && <em>{tr("Local demo")}</em>}
           <button onClick={() => go('profile')} className="identity" aria-label={user.name} title={user.name}>
             <span className="avatar">{user.name.charAt(0)}</span>
             <span className="identity-name">{user.name}</span>
           </button>
         </div>
         <div className="canvas">
-          {modal?.kind=== "product" ? <Editor key={modal.r.id||"new"} demo={session.demo} {...{modal,close,d,role,perform,busy,error,edit}}/> : <>
+          {modal?.kind=== "product" ? <Editor key={modal.r.id||"new"} {...{modal,close,d,role,perform,busy,error,edit}}/> : <>
           <div className="heading">
             <h1>
               {tab === 'overview'
                 ? { admin: tr('Storefront overview'), vendor: d.stores?.[0]?.name, customer: tr('My shopping') }[role]
                 : tab==='orders'?tr("Orders"):tr(nav[tab][0])}
             </h1>
+            {tab==='offers' && <button className="light" onClick={()=>go('products')}>Manage products</button>}
             {add && !pending && (
               <button className="primary" onClick={() => edit(add)}>
                 <Plus />
@@ -1139,6 +1156,7 @@ function Dashboard({ setSession, session, d, perform, busy, error, message, moda
               </a>
             )}
           </div>
+          {tab==='offers' && <p>In review includes pending, paused and previously removed prices. Check the store link before approving. Add prices from Products → Edit → Store Prices.</p>}
           {pending && (
             <p className="waiting">
               {tr("Store approval required. You can manage prices once an administrator activates your store.")}
@@ -1154,7 +1172,7 @@ function Dashboard({ setSession, session, d, perform, busy, error, message, moda
               {tr(message)}
             </div>
           )}
-          {tab==='csv' ? <CsvManager session={session}/> : tab==='store-page' && role==='vendor' ? <VendorStorePage session={session}/> : tab==='homepage' && role==='admin' ? <HomepageManager session={session}/> : tab==='matches' ? <MatchQueue {...{d,role,perform,edit,busy,session}}/> : tab==='security' ? <Security session={session} setSession={setSession}/> : tab==='publishers' && role==='admin' ? <Publisher session={session} admin/> : tab==='publisher' && role==='customer' ? <Publisher session={session}/> : tab==='affiliate' && role==='admin' ? <Affiliate session={session}/> : tab==='finance' ? <Finance session={session}/> : tab==='shipping' && role==='admin' ? <Shipping session={session}/> : tab==='payments' && role==='admin' ? <Payments session={session}/> : ['deals','coupons','alerts','notifications'].includes(tab) ? <Promotions key={tab} session={session} tab={tab}/> : tab === 'orders' ? <Orders session={session}/> : tab === 'overview' ? (
+          {tab==='footer' && role==='admin' ? <FooterSettings session={session}/> : tab==='csv' ? <CsvManager session={session}/> : tab==='store-page' && role==='vendor' ? <VendorStorePage session={session}/> : tab==='homepage' && role==='admin' ? <HomepageManager session={session}/> : tab==='matches' ? <MatchQueue {...{d,role,perform,edit,busy,session}}/> : tab==='security' ? <Security session={session} setSession={setSession}/> : tab==='publishers' && role==='admin' ? <Publisher session={session} admin/> : tab==='publisher' && role==='customer' ? <Publisher session={session}/> : tab==='affiliate' && role==='admin' ? <Affiliate session={session}/> : tab==='finance' ? <Finance session={session}/> : tab==='shipping' && role==='admin' ? <Shipping session={session}/> : tab==='payments' && role==='admin' ? <Payments session={session}/> : ['deals','coupons','alerts','notifications'].includes(tab) ? <Promotions key={tab} session={session} tab={tab}/> : tab === 'orders' ? <Orders session={session}/> : tab === 'overview' ? (
             <Overview role={role} d={d} go={go} edit={edit} />
           ) : tab === 'profile' && role==='vendor' ? (
             <form className="block profile vendor-details" key={d.stores[0]?.logo||'no-logo'}
@@ -1182,7 +1200,14 @@ function Dashboard({ setSession, session, d, perform, busy, error, message, moda
               </details>
               <button className="primary" disabled={busy}>{tr('Save profile')}</button>
             </form>
-          ) : tab === 'profile' ? (
+          ) : tab === 'profile' ? (<>
+            {role==='customer' && session.google_enabled && (session.google_linked
+              ? <p className="block">Google connected · {user.email}</p>
+              : <form className="block profile" onSubmit={e=>perform('google-start',{current_password:values(e).current_password})}>
+                <h3>Connect Google</h3><p>Use the Google account for {user.email}.</p>
+                <Pass name="current_password" label={tr('Current password')}/>
+                <button className="light" disabled={busy}>Connect Google</button>
+              </form>)}
             <form
               className="block profile"
               onSubmit={(e) => perform('profile', values(e), tr("Profile updated"))}
@@ -1193,22 +1218,23 @@ function Dashboard({ setSession, session, d, perform, busy, error, message, moda
                 <Field label="Delivery address"><textarea name="business_address" defaultValue={user.business_address ?? ''} maxLength={500} rows={3} autoComplete="street-address" /></Field>
               </>}
               <Field label={tr("Email")} name="email" value={user.email} disabled />
+              {session.google_only ? <p>Optional: Set your first password within 10 minutes of signing in with Google to enable password login and two-factor setup.</p> : <>
               <h3>{tr("Change password")}</h3>
               <small>{tr("Leave blank to keep your current password.")}</small>
-              <Pass name="current_password" label={tr("Current password")} optional />
+              <Pass name="current_password" label={tr("Current password")} optional /></>}
               <Pass label={tr("New password (12+ characters)")} optional newPass />
               <Pass name="password_confirmation" label={tr("Confirm new password")} optional newPass />
               <button className="primary" disabled={busy}>
                 {tr("Save profile")}
               </button>
-            </form>
+            </form></>
           ) : (
-            <Records key={tab} {...{ tab, d, role, perform, edit, busy }} />
+            <Records key={tab==='offers'?tab+offerView.filter+offerView.query:tab} offerView={offerView} {...{ tab, d, role, perform, edit, busy }} />
           )}
         </>}
         </div>
       </section>
-      {modal && modal.kind!=="product" && <Editor demo={session.demo} {...{ modal, close, d, role, perform, busy, error }} />}
+      {modal && modal.kind!=="product" && <Editor {...{ modal, close, d, role, perform, busy, error }} />}
     </div>
   )
 }
@@ -1232,7 +1258,23 @@ export default function Portal({ role }) {
     fail('')
     notify('')
     try {
-      const result = await portal(method, body, session?.csrf)
+      let result = await portal(method, body, session?.csrf)
+      if (method==='google-start') {
+        location.assign(result.url)
+        return
+      }
+      if (method==='session' && body===undefined && role==='customer' && googleReturn.current) {
+        const params=googleReturn.current
+        googleReturn.current=null
+        try {
+          if(params.has('error')) throw Error('Google sign-in cancelled.')
+          const linking=!!result.user
+          result=await portal('google-finish',{code:params.get('code'),state:params.get('state')},result.csrf)
+          if(linking) message='Google connected successfully.'
+        } catch(e) {
+          fail(e.message)
+        }
+      }
       const s = result.csrf ? result : session
       set(s)
       if (s.user?.role === role && !s.requires_mfa) update(await portal(role==='admin'?'admin-summary':'dashboard'))
@@ -1241,12 +1283,21 @@ export default function Portal({ role }) {
       notify(message || '')
     } catch (e) {
       if ([401, 419].includes(e.status)) return location.reload()
+      if (method === 'login-verify' && e.status === 409) {
+        set({user: null, csrf: session.csrf})
+      }
       fail(e.message)
     } finally {
       wait(false)
     }
   }
+  const googleReturn=useRef(null)
   useEffect(() => {
+    const params=new URLSearchParams(location.search)
+    if(role==='customer' && params.has('state') && (params.has('code') || params.has('error'))) {
+      googleReturn.current=params
+      history.replaceState(null,'',location.pathname)
+    }
     perform('session')
     const restore = (e) => {
       if (e.persisted) location.reload()
@@ -1265,7 +1316,7 @@ export default function Portal({ role }) {
   return (
     <div className="portal">
       {!session || (session.user?.role === role && !d) ? (
-        <div className="pending">
+        !error ? <div className="pending cost-boot" role="status"><div><div className="cost-word"><img src="/skin/icon0.webp" width="52" height="52" alt=""/><span>Cost<b>BD</b></span></div><div className="cost-track"/>{tr("Opening your panel…")}<a className="cost-retry" href="">Reload page</a></div></div> : <div className="pending">
           {tr(error) || tr("Opening your panel…")}
           {error && <button onClick={() => location.reload()}>{tr("Retry")}</button>}
         </div>
@@ -1291,10 +1342,10 @@ export default function Portal({ role }) {
           close={close}
           edit={async(kind, r = {}) => {
             close()
-            if(role==='admin'&&['product','vendor'].includes(kind)){
+            if(role==='admin'&&['product','vendor','category'].includes(kind)){
               wait(true)
               try{
-                const details=await portal('admin-records?tab=editor&id='+(kind==='product'&&r.id?r.id:0))
+                const details=await portal('admin-records?tab=editor'+(kind==='product'&&r.id?'&id='+r.id:''))
                 setModal({kind,r:details.record||r,details})
               }catch(e){fail(e.message)}finally{wait(false)}
             }else setModal({kind,r})

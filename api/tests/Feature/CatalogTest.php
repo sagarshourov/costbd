@@ -16,12 +16,12 @@ class CatalogTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed();
+        $this->createCatalog();
     }
 
-    public function test_seed_is_repeatable_and_search_is_variant_specific(): void
+    public function test_search_is_variant_specific(): void
     {
-        $this->seed();
+        $this->createCatalog();
         $this->assertDatabaseCount('products', 20);
         $this->getJson('/api/v1/products?q=iphone%20256')->assertOk()->assertJsonPath('total', 1)
             ->assertJsonPath('items.0.sku', 'APPLE-IPHONE-13-PRO-2');
@@ -40,14 +40,13 @@ class CatalogTest extends TestCase
         $this->getJson('/api/v1/products/apple-iphone-13-pro')->assertJsonCount(1, 'offers')->assertJsonPath('offers.0.total_minor', null);
     }
 
-    public function test_expired_deals_are_hidden_and_modes_are_separate(): void
+    public function test_expired_deals_and_missing_urls_are_hidden(): void
     {
         DB::table('offers')->update(['deal_ends_at' => now()->subDay()]);
         $this->getJson('/api/v1/products?deals=1')->assertJsonPath('total', 0);
+        DB::table('offers')->where('id',1)->update(['url'=>null]);
         $this->getJson('/api/v1/go/1')->assertNotFound();
-        config(['catalog.demo' => false]);
-        $this->getJson('/api/v1/products')->assertJsonPath('total', 0);
-        $this->getJson('/api/v1/menu')->assertJsonCount(0, 'stores')->assertJsonCount(0, 'categories');
+        $this->getJson('/api/v1/products/apple-iphone-13-pro')->assertJsonCount(2, 'offers');
     }
 
     public function test_collector_validates_scope_history_and_idempotency(): void
@@ -69,9 +68,10 @@ class CatalogTest extends TestCase
         $this->assertDatabaseHas('offers', ['id' => 1, 'price_minor' => 4500000, 'reference_minor' => 7019000]);
     }
 
-    public function test_demo_catalogue_can_redirect_explicit_real_affiliate_destination(): void
+    public function test_external_offer_needs_a_destination_before_it_can_redirect(): void
     {
         $offer = DB::table('offers')->where('id', 1);
+        DB::table('offers')->where('id',1)->update(['url'=>null]);
         $this->getJson('/api/v1/go/1')->assertNotFound();
         $url = 'https://www.daraz.com.bd/catalog/?q=iphone';
         $offer->update(['url' => $url, 'affiliate' => true, 'approved_affiliate_host' => 'www.daraz.com.bd']);
@@ -80,17 +80,14 @@ class CatalogTest extends TestCase
         $this->assertDatabaseCount('outbound_clicks', 1);
     }
 
-    public function test_live_links_require_an_approved_host_and_log_only_success(): void
+    public function test_live_links_accept_different_https_domains(): void
     {
-        config(['catalog.demo' => false]);
-        DB::table('products')->where('id', 1)->update(['demo' => false]);
-        DB::table('stores')->where('id', 1)->update(['demo' => false]);
         $offer = DB::table('offers')->where('id', 1);
         $offer->update(['url' => 'https://other.example/p']);
-        $this->getJson('/api/v1/go/1')->assertUnprocessable();
+        $this->getJson('/api/v1/go/1')->assertRedirect('https://other.example/p');
         $offer->update(['url' => 'https://pixel-mart.example/p']);
         $this->getJson('/api/v1/go/1')->assertRedirect('https://pixel-mart.example/p');
-        $this->assertDatabaseCount('outbound_clicks', 1);
+        $this->assertDatabaseCount('outbound_clicks', 2);
     }
 
     public function test_roles_are_separate(): void
@@ -105,18 +102,17 @@ class CatalogTest extends TestCase
 
     public function test_live_registration_requires_a_valid_observation(): void
     {
-        config(['catalog.demo' => false]);
-        $rows = json_decode(file_get_contents(base_path('examples/mappings.json')), true);
+        $rows = json_decode(file_get_contents(base_path('tests/mappings.json')), true);
         $registration = app(Registration::class);
         $this->assertSame(1, $registration->register($rows));
         $this->assertSame(0, $registration->register($rows));
-        $this->getJson('/api/v1/products')->assertJsonPath('total', 0);
+        $this->getJson('/api/v1/products?sku=EXAMPLE-ONE-BLUE-128')->assertJsonPath('total', 0);
         DB::table('stores')->where('slug', 'example-merchant')->update(['token_hash' => hash('sha256', 'sample')]);
         $this->withToken('sample')->postJson('/api/v1/stores/example-merchant/observations', [
             'external_key' => 'one-blue-128', 'sku' => 'EXAMPLE-ONE-BLUE-128', 'price_minor' => 1234567,
             'delivery_minor' => null, 'currency' => 'BDT', 'in_stock' => true, 'observed_at' => now()->subSecond()->format('Y-m-d\TH:i:s\Z'),
         ])->assertOk()->assertJsonPath('status', 'updated');
-        $this->getJson('/api/v1/products')->assertJsonPath('total', 1)->assertJsonPath('items.0.price_minor', 1234567);
+        $this->getJson('/api/v1/products?sku=EXAMPLE-ONE-BLUE-128')->assertJsonPath('total', 1)->assertJsonPath('items.0.price_minor', 1234567);
     }
 
     public function test_variant_pagination_preserves_totals_and_offer_ranking(): void
@@ -133,14 +129,14 @@ class CatalogTest extends TestCase
             ->assertJsonPath('items.0.sku','APPLE-IPHONE-13-PRO-2');
     }
 
-    public function test_sitemap_includes_only_published_variants_in_the_current_mode(): void
+    public function test_sitemap_includes_only_published_variants(): void
     {
         $path='/api/v1/sitemap';
         $this->getJson($path)->assertJsonCount(20,'slugs')->assertJsonCount(1,'variants')
             ->assertJsonPath('variants.0.sku','APPLE-IPHONE-13-PRO-2');
         DB::table('products')->where('slug','apple-iphone-13-pro')->update(['published'=>false]);
         $this->getJson($path)->assertJsonCount(19,'slugs')->assertJsonCount(0,'variants');
-        config(['catalog.demo'=>false]);
+        DB::table('products')->update(['published'=>false]);
         $this->getJson($path)->assertExactJson(['slugs'=>[],'variants'=>[]]);
     }
 
@@ -152,5 +148,21 @@ class CatalogTest extends TestCase
             ->assertJsonPath('items.0.category','Laptops');
         DB::table('products')->where('id',1)->update(['name'=>'নীল মেঘ']);
         $this->getJson('/api/v1/products?q='.rawurlencode('নীল'))->assertJsonPath('items.0.name','নীল মেঘ');
+    }
+
+    public function test_store_redirect_only_uses_saved_offer_and_keeps_destination_out_of_body(): void
+    {
+        $record=DB::table('offers')->where('id',1);
+        $url='https://partner.example/item?ref=costbd&item=42';
+        $record->update(['url'=>$url,'affiliate'=>true,'approved_affiliate_host'=>'partner.example']);
+        $this->getJson('/api/v1/products/apple-iphone-13-pro')->assertOk()->assertDontSee('partner.example');
+        $this->call('HEAD','/api/v1/go/1')->assertRedirect($url);
+        $this->assertDatabaseCount('outbound_clicks',0);
+        $this->get('/api/v1/go/1?url=https://elsewhere.example')->assertRedirect($url)
+            ->assertHeader('X-Robots-Tag','noindex, nofollow')->assertContent('');
+        $this->assertDatabaseCount('outbound_clicks',1);
+        $record->update(['enabled'=>false]);
+        $this->get('/api/v1/go/1')->assertNotFound();
+        $this->assertDatabaseCount('outbound_clicks',1);
     }
 }

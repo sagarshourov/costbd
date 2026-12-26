@@ -1,0 +1,902 @@
+[
+  {
+    "name": "Acefast",
+    "slug": "acefast",
+    "logo": "/brand-logos/acefast.webp"
+  },
+  {
+    "name": "Amazon",
+    "slug": "amazon",
+    "logo": "/brand-logos/amazon.webp"
+  },
+  {
+    "name": "Anker",
+    "slug": "anker",
+    "logo": "/brand-logos/anker.webp"
+  },
+  {
+    "name": "Apple",
+    "slug": "apple",
+    "logo": "/brand-logos/apple.webp"
+  },
+  {
+    "name": "Arctic",
+    "slug": "arctic",
+    "logo": "/brand-logos/labels/arctic.svg"
+  },
+  {
+    "name": "Asus",
+    "slug": "asus",
+    "logo": "/brand-logos/asus.svg"
+  },
+  {
+    "name": "Atomberg",
+    "slug": "atomberg",
+    "logo": "/brand-logos/atomberg.webp"
+  },
+  {
+    "name": "Awei",
+    "slug": "awei",
+    "logo": "/brand-logos/awei.webp"
+  },
+  {
+    "name": "BWOO",
+    "slug": "bwoo",
+    "logo": "/brand-logos/labels/bwoo.svg"
+  },
+  {
+    "name": "BYZ",
+    "slug": "byz",
+    "logo": "/brand-logos/labels/byz.svg"
+  },
+  {
+    "name": "Bajaj",
+    "slug": "bajaj",
+    "logo": "/brand-logos/bajaj.webp"
+  },
+  {
+    "name": "Baseus",
+    "slug": "baseus",
+    "logo": "/brand-logos/baseus.webp"
+  },
+  {
+    "name": "Bdcom",
+    "slug": "bdcom",
+    "logo": "/brand-logos/labels/bdcom.svg"
+  },
+  {
+    "name": "Beko",
+    "slug": "beko",
+    "logo": "/brand-logos/beko.webp"
+  },
+  {
+    "name": "Benco",
+    "slug": "benco",
+    "logo": "/brand-logos/labels/benco.svg"
+  },
+  {
+    "name": "Beurer",
+    "slug": "beurer",
+    "logo": "/brand-logos/beurer.webp"
+  },
+  {
+    "name": "Blisbond",
+    "slug": "blisbond",
+    "logo": "/brand-logos/labels/blisbond.svg"
+  },
+  {
+    "name": "Bosch",
+    "slug": "bosch",
+    "logo": "/brand-logos/bosch.webp"
+  },
+  {
+    "name": "Bose",
+    "slug": "bose",
+    "logo": "/brand-logos/bose.webp"
+  },
+  {
+    "name": "CMF by Nothing",
+    "slug": "cmf-by-nothing",
+    "logo": "/brand-logos/cmf-by-nothing.webp"
+  },
+  {
+    "name": "Cat",
+    "slug": "cat",
+    "logo": "/brand-logos/labels/cat.svg"
+  },
+  {
+    "name": "Charg",
+    "slug": "charg",
+    "logo": "/brand-logos/charg.webp"
+  },
+  {
+    "name": "Chinese",
+    "slug": "chinese",
+    "logo": "/brand-logos/labels/chinese.svg"
+  },
+  {
+    "name": "Choetech",
+    "slug": "choetech",
+    "logo": "/brand-logos/labels/choetech.svg"
+  },
+  {
+    "name": "Cisco",
+    "slug": "cisco",
+    "logo": "/brand-logos/cisco.svg"
+  },
+  {
+    "name": "Click",
+    "slug": "click",
+    "logo": "/brand-logos/click.webp"
+  },
+  {
+    "name": "Cudy",
+    "slug": "cudy",
+    "logo": "/brand-logos/labels/cudy.svg"
+  },
+  {
+    "name": "D-Link",
+    "slug": "d-link",
+    "logo": "/brand-logos/d-link.webp"
+  },
+  {
+    "name": "Daewoo",
+    "slug": "daewoo",
+    "logo": "/brand-logos/daewoo.webp"
+  },
+  {
+    "name": "Dahua",
+    "slug": "dahua",
+    "logo": "/brand-logos/labels/dahua.svg"
+  },
+  {
+    "name": "Daikin",
+    "slug": "daikin",
+    "logo": "/brand-logos/daikin.webp"
+  },
+  {
+    "name": "DeLonghi",
+    "slug": "delonghi",
+    "logo": "/brand-logos/delonghi.svg"
+  },
+  {
+    "name": "Dewanco",
+    "slug": "dewanco",
+    "logo": "/brand-logos/labels/dewanco.svg"
+  },
+  {
+    "name": "Digital X",
+    "slug": "digital-x",
+    "logo": "/brand-logos/labels/digital-x.svg"
+  },
+  {
+    "name": "Disney",
+    "slug": "disney",
+    "logo": "/brand-logos/labels/disney.svg"
+  },
+  {
+    "name": "Dmooster",
+    "slug": "dmooster",
+    "logo": "/brand-logos/labels/dmooster.svg"
+  },
+  {
+    "name": "Dyson",
+    "slug": "dyson",
+    "logo": "/brand-logos/dyson.webp"
+  },
+  {
+    "name": "EcoFlow",
+    "slug": "ecoflow",
+    "logo": "/brand-logos/labels/ecoflow.svg"
+  },
+  {
+    "name": "Edifier",
+    "slug": "edifier",
+    "logo": "/brand-logos/edifier.webp"
+  },
+  {
+    "name": "Electrolux",
+    "slug": "electrolux",
+    "logo": "/brand-logos/electrolux.webp"
+  },
+  {
+    "name": "Elite",
+    "slug": "elite",
+    "logo": "/brand-logos/labels/elite.svg"
+  },
+  {
+    "name": "Enchen",
+    "slug": "enchen",
+    "logo": "/brand-logos/labels/enchen.svg"
+  },
+  {
+    "name": "Energizer",
+    "slug": "energizer",
+    "logo": "/brand-logos/labels/energizer.svg"
+  },
+  {
+    "name": "Exide",
+    "slug": "exide",
+    "logo": "/brand-logos/exide.webp"
+  },
+  {
+    "name": "F&D",
+    "slug": "fd",
+    "logo": "/brand-logos/fd.webp"
+  },
+  {
+    "name": "Fantech",
+    "slug": "fantech",
+    "logo": "/brand-logos/labels/fantech.svg"
+  },
+  {
+    "name": "Fiesta",
+    "slug": "fiesta",
+    "logo": "/brand-logos/labels/fiesta.svg"
+  },
+  {
+    "name": "Foneng",
+    "slug": "foneng",
+    "logo": "/brand-logos/foneng.webp"
+  },
+  {
+    "name": "General",
+    "slug": "general",
+    "logo": "/brand-logos/labels/general.svg"
+  },
+  {
+    "name": "Google",
+    "slug": "google",
+    "logo": "/brand-logos/google.webp"
+  },
+  {
+    "name": "Grandstream",
+    "slug": "grandstream",
+    "logo": "/brand-logos/labels/grandstream.svg"
+  },
+  {
+    "name": "Gree",
+    "slug": "gree",
+    "logo": "/brand-logos/gree.webp"
+  },
+  {
+    "name": "HTC",
+    "slug": "htc",
+    "logo": "/brand-logos/htc.webp"
+  },
+  {
+    "name": "Haier",
+    "slug": "haier",
+    "logo": "/brand-logos/haier.webp"
+  },
+  {
+    "name": "Haiko",
+    "slug": "haiko",
+    "logo": "/brand-logos/labels/haiko.svg"
+  },
+  {
+    "name": "Havells",
+    "slug": "havells",
+    "logo": "/brand-logos/havells.webp"
+  },
+  {
+    "name": "Havit",
+    "slug": "havit",
+    "logo": "/brand-logos/havit.webp"
+  },
+  {
+    "name": "Helio",
+    "slug": "helio",
+    "logo": "/brand-logos/labels/helio.svg"
+  },
+  {
+    "name": "Hikvision",
+    "slug": "hikvision",
+    "logo": "/brand-logos/hikvision.webp"
+  },
+  {
+    "name": "Hisense",
+    "slug": "hisense",
+    "logo": "/brand-logos/hisense.webp"
+  },
+  {
+    "name": "Hitachi",
+    "slug": "hitachi",
+    "logo": "/brand-logos/hitachi.webp"
+  },
+  {
+    "name": "Hoco",
+    "slug": "hoco",
+    "logo": "/brand-logos/hoco.webp"
+  },
+  {
+    "name": "Honor",
+    "slug": "honor",
+    "logo": "/brand-logos/honor.webp"
+  },
+  {
+    "name": "Huawei",
+    "slug": "huawei",
+    "logo": "/brand-logos/huawei.webp"
+  },
+  {
+    "name": "Hyundai",
+    "slug": "hyundai",
+    "logo": "/brand-logos/hyundai.webp"
+  },
+  {
+    "name": "Infinix",
+    "slug": "infinix",
+    "logo": "/brand-logos/infinix.webp"
+  },
+  {
+    "name": "Intex",
+    "slug": "intex",
+    "logo": "/brand-logos/intex.webp"
+  },
+  {
+    "name": "Itel",
+    "slug": "itel",
+    "logo": "/brand-logos/itel.webp"
+  },
+  {
+    "name": "iQOO",
+    "slug": "iqoo",
+    "logo": "/brand-logos/labels/iqoo.svg"
+  },
+  {
+    "name": "JBL",
+    "slug": "jbl",
+    "logo": "/brand-logos/jbl.webp"
+  },
+  {
+    "name": "Jedel",
+    "slug": "jedel",
+    "logo": "/brand-logos/labels/jedel.svg"
+  },
+  {
+    "name": "Jiayou",
+    "slug": "jiayou",
+    "logo": "/brand-logos/labels/jiayou.svg"
+  },
+  {
+    "name": "Jisulife",
+    "slug": "jisulife",
+    "logo": "/brand-logos/jisulife.webp"
+  },
+  {
+    "name": "Jovision",
+    "slug": "jovision",
+    "logo": "/brand-logos/jovision.webp"
+  },
+  {
+    "name": "Joyroom",
+    "slug": "joyroom",
+    "logo": "/brand-logos/joyroom.webp"
+  },
+  {
+    "name": "Jusal",
+    "slug": "jusal",
+    "logo": "/brand-logos/labels/jusal.svg"
+  },
+  {
+    "name": "Kelvinator",
+    "slug": "kelvinator",
+    "logo": "/brand-logos/kelvinator.webp"
+  },
+  {
+    "name": "Kemei",
+    "slug": "kemei",
+    "logo": "/brand-logos/labels/kemei.svg"
+  },
+  {
+    "name": "Kemey",
+    "slug": "kemey",
+    "logo": "/brand-logos/labels/kemey.svg"
+  },
+  {
+    "name": "Kenstar",
+    "slug": "kenstar",
+    "logo": "/brand-logos/kenstar.webp"
+  },
+  {
+    "name": "Kenwood",
+    "slug": "kenwood",
+    "logo": "/brand-logos/kenwood.webp"
+  },
+  {
+    "name": "Kiam",
+    "slug": "kiam",
+    "logo": "/brand-logos/kiam.webp"
+  },
+  {
+    "name": "LG",
+    "slug": "lg",
+    "logo": "/brand-logos/lg.webp"
+  },
+  {
+    "name": "Ldnio",
+    "slug": "ldnio",
+    "logo": "/brand-logos/labels/ldnio.svg"
+  },
+  {
+    "name": "Lenovo",
+    "slug": "lenovo",
+    "logo": "/brand-logos/lenovo.svg"
+  },
+  {
+    "name": "Linksys",
+    "slug": "linksys",
+    "logo": "/brand-logos/linksys.svg"
+  },
+  {
+    "name": "Luminous",
+    "slug": "luminous",
+    "logo": "/brand-logos/labels/luminous.svg"
+  },
+  {
+    "name": "MKB",
+    "slug": "mkb",
+    "logo": "/brand-logos/labels/mkb.svg"
+  },
+  {
+    "name": "Marcel",
+    "slug": "marcel",
+    "logo": "/brand-logos/marcel.webp"
+  },
+  {
+    "name": "Marsriva",
+    "slug": "marsriva",
+    "logo": "/brand-logos/marsriva.webp"
+  },
+  {
+    "name": "Meari",
+    "slug": "meari",
+    "logo": "/brand-logos/meari.webp"
+  },
+  {
+    "name": "Meizu",
+    "slug": "meizu",
+    "logo": "/brand-logos/meizu.svg"
+  },
+  {
+    "name": "Mercusys",
+    "slug": "mercusys",
+    "logo": "/brand-logos/mercusys.webp"
+  },
+  {
+    "name": "Microlab",
+    "slug": "microlab",
+    "logo": "/brand-logos/microlab.webp"
+  },
+  {
+    "name": "Midea",
+    "slug": "midea",
+    "logo": "/brand-logos/midea.webp"
+  },
+  {
+    "name": "Mikrotik",
+    "slug": "mikrotik",
+    "logo": "/brand-logos/mikrotik.svg"
+  },
+  {
+    "name": "Miyako",
+    "slug": "miyako",
+    "logo": "/brand-logos/miyako.webp"
+  },
+  {
+    "name": "Mizuki",
+    "slug": "mizuki",
+    "logo": "/brand-logos/labels/mizuki.svg"
+  },
+  {
+    "name": "Motorola",
+    "slug": "motorola",
+    "logo": "/brand-logos/motorola.svg"
+  },
+  {
+    "name": "Netgear",
+    "slug": "netgear",
+    "logo": "/brand-logos/netgear.svg"
+  },
+  {
+    "name": "Netis",
+    "slug": "netis",
+    "logo": "/brand-logos/netis.webp"
+  },
+  {
+    "name": "Nokia",
+    "slug": "nokia",
+    "logo": "/brand-logos/nokia.svg"
+  },
+  {
+    "name": "Nothing",
+    "slug": "nothing",
+    "logo": "/brand-logos/labels/nothing.svg"
+  },
+  {
+    "name": "Nubia",
+    "slug": "nubia",
+    "logo": "/brand-logos/labels/nubia.svg"
+  },
+  {
+    "name": "OLAX",
+    "slug": "olax",
+    "logo": "/brand-logos/labels/olax.svg"
+  },
+  {
+    "name": "Ocean",
+    "slug": "ocean",
+    "logo": "/brand-logos/ocean.webp"
+  },
+  {
+    "name": "OnePlus",
+    "slug": "oneplus",
+    "logo": "/brand-logos/oneplus.webp"
+  },
+  {
+    "name": "Onikuma",
+    "slug": "onikuma",
+    "logo": "/brand-logos/onikuma.webp"
+  },
+  {
+    "name": "Oraimo",
+    "slug": "oraimo",
+    "logo": "/brand-logos/oraimo.webp"
+  },
+  {
+    "name": "Orient",
+    "slug": "orient",
+    "logo": "/brand-logos/orient.webp"
+  },
+  {
+    "name": "Origin",
+    "slug": "origin",
+    "logo": "/brand-logos/labels/origin.svg"
+  },
+  {
+    "name": "Others",
+    "slug": "others",
+    "logo": "/brand-logos/labels/others.svg"
+  },
+  {
+    "name": "oppo",
+    "slug": "oppo",
+    "logo": "/brand-logos/oppo.svg"
+  },
+  {
+    "name": "Pakhtun",
+    "slug": "pakhtun",
+    "logo": "/brand-logos/pakhtun.webp"
+  },
+  {
+    "name": "Panasonic",
+    "slug": "panasonic",
+    "logo": "/brand-logos/panasonic.webp"
+  },
+  {
+    "name": "Philips",
+    "slug": "philips",
+    "logo": "/brand-logos/philips.webp"
+  },
+  {
+    "name": "Pigeon",
+    "slug": "pigeon",
+    "logo": "/brand-logos/labels/pigeon.svg"
+  },
+  {
+    "name": "Poco",
+    "slug": "poco",
+    "logo": "/brand-logos/labels/poco.svg"
+  },
+  {
+    "name": "Prolink",
+    "slug": "prolink",
+    "logo": "/brand-logos/labels/prolink.svg"
+  },
+  {
+    "name": "QCY",
+    "slug": "qcy",
+    "logo": "/brand-logos/qcy.webp"
+  },
+  {
+    "name": "QNAP",
+    "slug": "qnap",
+    "logo": "/brand-logos/qnap.svg"
+  },
+  {
+    "name": "Qulik",
+    "slug": "qulik",
+    "logo": "/brand-logos/labels/qulik.svg"
+  },
+  {
+    "name": "RFL",
+    "slug": "rfl",
+    "logo": "/brand-logos/labels/rfl.svg"
+  },
+  {
+    "name": "Rabbit",
+    "slug": "rabbit",
+    "logo": "/brand-logos/labels/rabbit.svg"
+  },
+  {
+    "name": "Rahimafrooz",
+    "slug": "rahimafrooz",
+    "logo": "/brand-logos/rahimafrooz.webp"
+  },
+  {
+    "name": "Rangs",
+    "slug": "rangs",
+    "logo": "/brand-logos/rangs.webp"
+  },
+  {
+    "name": "Rapoo",
+    "slug": "rapoo",
+    "logo": "/brand-logos/rapoo.webp"
+  },
+  {
+    "name": "Razer",
+    "slug": "razer",
+    "logo": "/brand-logos/razer.webp"
+  },
+  {
+    "name": "Realview",
+    "slug": "realview",
+    "logo": "/brand-logos/labels/realview.svg"
+  },
+  {
+    "name": "Recci",
+    "slug": "recci",
+    "logo": "/brand-logos/recci.webp"
+  },
+  {
+    "name": "Redmi",
+    "slug": "redmi",
+    "logo": "/brand-logos/labels/redmi.svg"
+  },
+  {
+    "name": "Redragon",
+    "slug": "redragon",
+    "logo": "/brand-logos/redragon.webp"
+  },
+  {
+    "name": "Regent Geyser",
+    "slug": "regent-geyser",
+    "logo": "/brand-logos/labels/regent-geyser.svg"
+  },
+  {
+    "name": "Remax",
+    "slug": "remax",
+    "logo": "/brand-logos/remax.webp"
+  },
+  {
+    "name": "Robi",
+    "slug": "robi",
+    "logo": "/brand-logos/labels/robi.svg"
+  },
+  {
+    "name": "Rowa",
+    "slug": "rowa",
+    "logo": "/brand-logos/labels/rowa.svg"
+  },
+  {
+    "name": "Rozia",
+    "slug": "rozia",
+    "logo": "/brand-logos/labels/rozia.svg"
+  },
+  {
+    "name": "Ruijie",
+    "slug": "ruijie",
+    "logo": "/brand-logos/labels/ruijie.svg"
+  },
+  {
+    "name": "realme",
+    "slug": "realme",
+    "logo": "/brand-logos/realme.webp"
+  },
+  {
+    "name": "Saffron",
+    "slug": "saffron",
+    "logo": "/brand-logos/labels/saffron.svg"
+  },
+  {
+    "name": "Samsung",
+    "slug": "samsung",
+    "logo": "/brand-logos/samsung.webp"
+  },
+  {
+    "name": "Sharif",
+    "slug": "sharif",
+    "logo": "/brand-logos/sharif.webp"
+  },
+  {
+    "name": "Sharp",
+    "slug": "sharp",
+    "logo": "/brand-logos/sharp.webp"
+  },
+  {
+    "name": "Singer",
+    "slug": "singer",
+    "logo": "/brand-logos/singer.webp"
+  },
+  {
+    "name": "Smart",
+    "slug": "smart",
+    "logo": "/brand-logos/labels/smart.svg"
+  },
+  {
+    "name": "Sony",
+    "slug": "sony",
+    "logo": "/brand-logos/sony.webp"
+  },
+  {
+    "name": "Symphony",
+    "slug": "symphony",
+    "logo": "/brand-logos/symphony.webp"
+  },
+  {
+    "name": "Synology",
+    "slug": "synology",
+    "logo": "/brand-logos/synology.svg"
+  },
+  {
+    "name": "T-WOLF",
+    "slug": "t-wolf",
+    "logo": "/brand-logos/labels/t-wolf.svg"
+  },
+  {
+    "name": "TCL",
+    "slug": "tcl",
+    "logo": "/brand-logos/tcl.webp"
+  },
+  {
+    "name": "Tecno",
+    "slug": "tecno",
+    "logo": "/brand-logos/labels/tecno.svg"
+  },
+  {
+    "name": "Tefal",
+    "slug": "tefal",
+    "logo": "/brand-logos/tefal.webp"
+  },
+  {
+    "name": "Tenda",
+    "slug": "tenda",
+    "logo": "/brand-logos/tenda.webp"
+  },
+  {
+    "name": "Tesy",
+    "slug": "tesy",
+    "logo": "/brand-logos/labels/tesy.svg"
+  },
+  {
+    "name": "Thonet & Vander",
+    "slug": "thonet-vander",
+    "logo": "/brand-logos/thonet-vander.webp"
+  },
+  {
+    "name": "Totolink",
+    "slug": "totolink",
+    "logo": "/brand-logos/labels/totolink.svg"
+  },
+  {
+    "name": "Tp-Link",
+    "slug": "tp-link",
+    "logo": "/brand-logos/tp-link.webp"
+  },
+  {
+    "name": "Ugreen",
+    "slug": "ugreen",
+    "logo": "/brand-logos/ugreen.webp"
+  },
+  {
+    "name": "Uniview",
+    "slug": "uniview",
+    "logo": "/brand-logos/uniview.webp"
+  },
+  {
+    "name": "VGR",
+    "slug": "vgr",
+    "logo": "/brand-logos/labels/vgr.svg"
+  },
+  {
+    "name": "VSOL",
+    "slug": "vsol",
+    "logo": "/brand-logos/labels/vsol.svg"
+  },
+  {
+    "name": "Vention",
+    "slug": "vention",
+    "logo": "/brand-logos/vention.webp"
+  },
+  {
+    "name": "Vision",
+    "slug": "vision",
+    "logo": "/brand-logos/vision.webp"
+  },
+  {
+    "name": "Vivo",
+    "slug": "vivo",
+    "logo": "/brand-logos/vivo.svg"
+  },
+  {
+    "name": "Vyvylabs",
+    "slug": "vyvylabs",
+    "logo": "/brand-logos/labels/vyvylabs.svg"
+  },
+  {
+    "name": "Walton",
+    "slug": "walton",
+    "logo": "/brand-logos/walton.webp"
+  },
+  {
+    "name": "Wavlink",
+    "slug": "wavlink",
+    "logo": "/brand-logos/labels/wavlink.svg"
+  },
+  {
+    "name": "Whirlpool",
+    "slug": "whirlpool",
+    "logo": "/brand-logos/whirlpool.webp"
+  },
+  {
+    "name": "WiWU",
+    "slug": "wiwu",
+    "logo": "/brand-logos/wiwu.webp"
+  },
+  {
+    "name": "XO",
+    "slug": "xo",
+    "logo": "/brand-logos/labels/xo.svg"
+  },
+  {
+    "name": "XTRA",
+    "slug": "xtra",
+    "logo": "/brand-logos/labels/xtra.svg"
+  },
+  {
+    "name": "Xianke",
+    "slug": "xianke",
+    "logo": "/brand-logos/labels/xianke.svg"
+  },
+  {
+    "name": "Xiaomi",
+    "slug": "xiaomi",
+    "logo": "/brand-logos/xiaomi.webp"
+  },
+  {
+    "name": "Xtreme",
+    "slug": "xtreme",
+    "logo": "/brand-logos/xtreme.webp"
+  },
+  {
+    "name": "Xtrike Me",
+    "slug": "xtrike-me",
+    "logo": "/brand-logos/labels/xtrike-me.svg"
+  },
+  {
+    "name": "Xundd",
+    "slug": "xundd",
+    "logo": "/brand-logos/xundd.webp"
+  },
+  {
+    "name": "Yasuka",
+    "slug": "yasuka",
+    "logo": "/brand-logos/labels/yasuka.svg"
+  },
+  {
+    "name": "Yison",
+    "slug": "yison",
+    "logo": "/brand-logos/labels/yison.svg"
+  },
+  {
+    "name": "ZTE",
+    "slug": "zte",
+    "logo": "/brand-logos/labels/zte.svg"
+  },
+  {
+    "name": "Zyxel",
+    "slug": "zyxel",
+    "logo": "/brand-logos/labels/zyxel.svg"
+  }
+]

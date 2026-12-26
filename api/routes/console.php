@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 Artisan::command('catalog:token {slug}', function () {
     $token = bin2hex(random_bytes(32));
-    $changed = DB::table('stores')->where('slug', $this->argument('slug'))->where('demo', config('catalog.demo'))
+    $changed = DB::table('stores')->where('slug', $this->argument('slug'))
         ->update(['token_hash' => hash('sha256', $token)]);
     if (! $changed) {
         $this->error('Unknown store');
@@ -38,11 +38,18 @@ Artisan::command('panel:admin {email}', function () {
     }
     $user = new User(['name' => 'Administrator', 'email' => $email, 'password' => $password]);
     $user->role = 'admin';
-    $user->demo = config('catalog.demo');
     $user->save();
     $this->info('Administrator created. Open /admin.');
 })->purpose('Create a new administrator interactively for the current catalogue');
 
 Artisan::command('alerts:evaluate', function(){
- DB::table('watchlist')->whereNotNull('target_minor')->where('alert_paused',false)->orderBy('id')->chunkById(100,function($rows){foreach($rows as $row){DB::transaction(function()use($row){$w=DB::table('watchlist')->where('id',$row->id)->lockForUpdate()->first();if(!$w||$w->alert_paused||!$w->target_minor)return;$u=DB::table('users')->where('id',$w->user_id)->first();if(!$u||!$u->active||(bool)$u->demo!==(bool)config('catalog.demo'))return;$total=app(\App\Catalog\Catalog::class)->offers()->where('v.id',$w->variant_id)->whereNotNull('o.delivery_minor')->selectRaw('min(o.price_minor+o.delivery_minor) as total')->first()->total;$reached=$total!==null&&$total<=$w->target_minor;if($reached&&!$w->alert_reached)DB::table('price_notifications')->insert(['user_id'=>$w->user_id,'variant_id'=>$w->variant_id,'total_minor'=>$total,'created_at'=>now(),'updated_at'=>now()]);if($total!==null)DB::table('watchlist')->where('id',$w->id)->update(['alert_reached'=>$reached]);});}});
+ DB::table('watchlist')->whereNotNull('target_minor')->where('alert_paused',false)->orderBy('id')->chunkById(100,function($rows){foreach($rows as $row){DB::transaction(function()use($row){$w=DB::table('watchlist')->where('id',$row->id)->lockForUpdate()->first();if(!$w||$w->alert_paused||!$w->target_minor)return;$u=DB::table('users')->where('id',$w->user_id)->first();if(!$u||!$u->active)return;$total=app(\App\Catalog\Catalog::class)->offers()->where('v.id',$w->variant_id)->whereNotNull('o.delivery_minor')->selectRaw('min(o.price_minor+o.delivery_minor) as total')->first()->total;$reached=$total!==null&&$total<=$w->target_minor;if($reached&&!$w->alert_reached)DB::table('price_notifications')->insert(['user_id'=>$w->user_id,'variant_id'=>$w->variant_id,'total_minor'=>$total,'created_at'=>now(),'updated_at'=>now()]);if($total!==null)DB::table('watchlist')->where('id',$w->id)->update(['alert_reached'=>$reached]);});}});
 })->purpose('Evaluate active price targets and create in-app notifications');
+
+Artisan::command('catalog:categories', function () {
+    if (DB::table('categories')->exists()) {
+        $this->info('Categories already exist. Nothing changed.');
+        return 0;
+    }
+    $this->info(\App\Catalog\Categories::install().' categories created.');
+})->purpose('Install the retail category tree in an empty catalog');

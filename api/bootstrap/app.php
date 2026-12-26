@@ -13,7 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\App\Http\Middleware\PanelAccess::class]);
+        $middleware->api(prepend: [\App\Http\Middleware\RequireCurrentCatalog::class]);
+        $middleware->web(prepend: [\App\Http\Middleware\RequireCurrentCatalog::class], append: [\App\Http\Middleware\PanelAccess::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

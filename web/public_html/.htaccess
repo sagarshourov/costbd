@@ -1,0 +1,15 @@
+DirectoryIndex index.html
+RewriteEngine On
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "^/(admin|vendor|customer|saved|account|user|panel-api|api/v1)(/|$)" private_page
+  Header always set X-Robots-Tag "noindex, nofollow" env=private_page
+</IfModule>
+RewriteRule ^(?:$|(?:product|category|brand|store)/[a-z0-9-]+/?$|(?:brands|stores|deals|products)/?$|share/.*$) social.php [L]
+RewriteRule ^(?:admin|vendor|customer|saved|account|user)(?:/login)?/?$ index.html [L]
+RewriteRule ^(privacy-policy|terms-of-service)/?$ $1.html [L]
+RewriteRule ^newsletter$ proxy.php [L,QSA]
+RewriteRule ^(?:panel-api/|api/v1/|saved-data/|go/|uploads/|sitemap\.xml$|robots\.txt$) proxy.php [L,QSA]
+RewriteRule ^proxy\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

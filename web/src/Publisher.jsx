@@ -92,7 +92,7 @@ export default function Publisher({ session, admin = false }) {
                 {l.offer_id}{' '}
                 <input
                   readOnly
-                  value={window.location.origin + '/api/v1/publisher-go/' + l.code}
+                  value={window.location.origin + '/go/p/' + l.code}
                   onFocus={(e) => e.target.select()}
                 />
               </p>

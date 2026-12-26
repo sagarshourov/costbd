@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react'
 import {portal} from './portal-api'
 
-export function usePage(tab, refresh, enabled=true) {
-  const [page,go]=useState(1), [size,resize]=useState(25), [query,change]=useState('')
+export function usePage(tab, refresh, enabled=true, status="All", initialQuery="") {
+  const [page,go]=useState(1), [size,resize]=useState(25), [query,change]=useState(initialQuery)
   const [data,set]=useState(null), [error,fail]=useState(''), [loading,wait]=useState(true)
   const [attempt,retry]=useState(0)
   const typing=React.useRef(false)
@@ -14,6 +14,7 @@ export function usePage(tab, refresh, enabled=true) {
     fail('')
     async function load(){
       const params=new URLSearchParams({page,per_page:size})
+      if(tab==="offers") params.set("status",status)
       if(query.trim()) params.set('q',query.trim())
       if(tab!=='products') params.set('tab',tab)
       const path=tab==='products'?'admin-products':'admin-records'
@@ -36,7 +37,7 @@ export function usePage(tab, refresh, enabled=true) {
     if(!timer) load()
     typing.current=false
     return ()=>{controller.abort();clearTimeout(timer)}
-  },[tab,refresh,enabled,page,size,query,attempt])
+  },[tab,refresh,enabled,page,size,query,attempt,status])
   return {tab,data,loading:enabled&&loading,error,query,retry:()=>retry(n=>n+1),
     search:value=>{typing.current=true;change(value);go(1)},
     go,resize:value=>{resize(value);go(1)}}
@@ -49,7 +50,7 @@ export default function Paging({state,position='bottom'}) {
   const {page,pages,total,size}=data.meta
   const start=total?(page-1)*size+1:0
   const end=Math.min(page*size,total)
-  const label=tab==='products'?'products':'records'
+  const label=tab==='products'?'products':tab==='offers'?(total===1?'offer':'offers'):'records'
   return <div className="pagebar">
     <label>Rows per page <select aria-label="Rows per page" disabled={loading} value={size} onChange={e=>resize(Number(e.target.value))}>
       {(tab==='products'?[25,50,100]:[10,25,50,100]).map(n=><option key={n}>{n}</option>)}

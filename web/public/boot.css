@@ -1,0 +1,13 @@
+body{margin:0}
+.cost-boot,.portal .pending.cost-boot{min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#fff 18%,#f1fbf6);color:#546963;font:500 14px system-ui,sans-serif;padding:20px;box-sizing:border-box}
+.cost-word{display:flex;justify-content:center;align-items:center;gap:9px;color:#102c23;font:800 38px/1.2 Manrope,system-ui,sans-serif;letter-spacing:-1.7px}
+.cost-word img{object-fit:contain}
+.cost-word b{color:#00834f}
+.cost-track{width:192px;height:4px;margin:25px auto 15px;background:#d9eee4;border-radius:8px;overflow:hidden}
+.cost-track:before{display:block;content:"";width:44%;height:100%;background:#00834f;border-radius:8px;animation:travel 1.25s ease-in-out infinite alternate}
+@keyframes travel{to{transform:translateX(128%)}}
+.cost-bn,html:lang(bn) .cost-en{display:none}
+html:lang(bn) .cost-bn{display:inline}
+.cost-retry{display:block;margin-top:12px;visibility:hidden;animation:reveal 0s 10s forwards;color:#00673d}
+@keyframes reveal{to{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.cost-track:before{animation:none;width:100%}}

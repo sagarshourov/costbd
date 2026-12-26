@@ -1,0 +1,3 @@
+# Admin offers
+Back up and merge local changes. Apply the Laravel patch under public_html/api and run php artisan optimize:clear. Extract the web build under public_html including .htaccess and social.php. Preserve uploads, api and .env. No migration.
+Open Offers, then select In review. Click a dashboard price to open that exact offer. Clear the #ID search to browse all. Review disabled offers carefully because paused or removed prices share this status. Check different domains before approving. Editing does not approve a pending offer. Approval preserves stock, expiry, product visibility and store status. Add new prices through Products → Edit → Store Prices.

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'demo' => env('COSTBD_DEMO', false),
+    'logo_directory' => env('COSTBD_UPLOAD_DIR') ?: public_path('uploads'),
     'search_aliases' => [
         'ফোন'=>'phone','মোবাইল'=>'phone','আইফোন'=>'iphone','স্যামসাং'=>'samsung',
         'ল্যাপটপ'=>'laptop','অডিও'=>'audio','ঘড়ি'=>'watch','ঘড়ি'=>'watch',
