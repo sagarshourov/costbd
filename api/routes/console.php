@@ -53,3 +53,5 @@ Artisan::command('catalog:categories', function () {
     }
     $this->info(\App\Catalog\Categories::install().' categories created.');
 })->purpose('Install the retail category tree in an empty catalog');
+
+require __DIR__.'/daily_prices.php';

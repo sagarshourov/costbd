@@ -1,0 +1,22 @@
+{
+  "kind": "html",
+  "extraction_mode": "deep",
+  "start_page": "listing",
+  "permission_confirmed": false,
+  "permission_reference": "",
+  "terms_reference": "https://price.bd/terms",
+  "domains": ["price.bd"],
+  "start_urls": ["https://price.bd/brand/walton"],
+  "delay": 5,
+  "max_pages": 10,
+  "defaults": {"currency": "BDT"},
+  "product_links": ["article.pm-product-card a[data-product-details]::attr(href)"],
+  "pagination_links": ["nav[aria-label='Pagination Navigation'] a[rel='next']::attr(href)"],
+  "offer_selector": "table tbody tr",
+  "offer_fields": {
+    "store": "td:nth-child(1) span.font-medium::text",
+    "price": "td:nth-child(2)::text",
+    "availability": "td:nth-child(3)::text",
+    "url": "td:nth-child(6) a::attr(href)"
+  }
+}

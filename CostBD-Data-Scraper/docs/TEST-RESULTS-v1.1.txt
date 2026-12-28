@@ -1,0 +1,6 @@
+Three targeted offline tests passed (authorization, multi-offer deduplication/history/specifications, existing database migration).
+Testing fallback used equivalent XPath selectors through lxml, because Scrapy was not installed and package retrieval failed.
+Supplied listing HTML: 24 product links, 2 equivalent next-page links.
+Supplied detail HTML: 1 master product, 3 retailer offers, 24 specifications. Stock flags preserved from visible table.
+Python compilation and JS syntax check passed.
+Full Scrapy run, Docker build, PHP and live retailer access not tested.

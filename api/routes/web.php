@@ -74,3 +74,6 @@ Route::post('panel-api/csv-match',[\App\Http\Controllers\CsvController::class,'m
 Route::post('panel-api/csv-import',[\App\Http\Controllers\CsvController::class,'upload'])->middleware('throttle:120,1');
 
 Route::match(['get','post'],'panel-api/footer-settings',[\App\Http\Controllers\FooterSettings::class,'manage']);
+
+// CostBD admin URL resolver
+require __DIR__.'/url_resolve.php';

@@ -1,0 +1,6 @@
+[
+ {"external_id":"demo-a-1","name":"Demo Phone X 128GB","brand":"Demo","model":"Phone X","variant":{"storage":"128 GB","color":"blue"},"category":"Mobile phones","store":"Demo Store A","url":"https://store-a.example/phone-x-128-blue","price":"17999.00","currency":"BDT","availability":"in_stock"},
+ {"external_id":"demo-b-1","name":"Demo Phone X 128GB Blue","brand":"Demo","model":"Phone X","variant":{"color":"Blue","storage":"128 GB"},"category":"Mobile phones","store":"Demo Store B","url":"https://store-b.example/phone-x-128-blue","price":"18499.00","currency":"BDT","availability":"in_stock"},
+ {"external_id":"demo-a-2","name":"Demo Phone X 256GB","brand":"Demo","model":"Phone X","variant":{"storage":"256 GB","color":"blue"},"category":"Mobile phones","store":"Demo Store A","url":"https://store-a.example/phone-x-256-blue","price":"20999.00","currency":"BDT","availability":"in_stock"},
+ {"external_id":"demo-c-1","name":"Unidentified Demo Phone","store":"Demo Store C","url":"https://store-c.example/phone","price":"15000","currency":"BDT","availability":"unknown"}
+]

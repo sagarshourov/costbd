@@ -1,0 +1,8 @@
+Five MySQL export tests passed:
+- normalized table relationships, hierarchical category, variants/specs, retailer offers and history
+- ten CREATE TABLE statements, complete transaction, no destructive statements or source secrets
+- safe UTF-8 SQL text encoding and exact decimal prices
+- authenticated dashboard download and unauthorized rejection
+- empty catalog produces schema-only snapshot
+Three previous deep extraction tests passed using lxml XPath-equivalent fallback. Python compilation and JS syntax checks passed.
+MySQL/MariaDB, Docker and Scrapy runtimes not available here, so live actual MySQL import and complete crawler test remain unverified.
